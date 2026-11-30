@@ -64,7 +64,7 @@ export default async function GapAssessmentPage({ params, searchParams }: PagePr
       <PageHeader
         crumb="Step 5 · Gap assessment"
         title="Gap assessment"
-        subtitle="Every obligation that applies to the client's AI systems, with its status. Open one to assess it: compliant, partial or gap, with the reviewer's rationale. Gaps and partials become actions on the roadmap."
+        subtitle="Every obligation that applies to the client's AI systems, with its status. The evidence on file suggests a status; open an obligation to confirm it: compliant, partial or gap, with the reviewer's rationale. Gaps and partials become actions on the roadmap."
         actions={<Button href={`${base}/documents#GAP_ASSESSMENT`}>Gap assessment PDF</Button>}
       />
       <div className="flex flex-wrap items-end justify-end gap-10 border-b border-hairline bg-ground px-8 py-4">
@@ -156,6 +156,9 @@ export default async function GapAssessmentPage({ params, searchParams }: PagePr
                             <span className="block text-[13.5px] font-medium text-ink">{d?.title ?? o.obligationKey}</span>
                             {o.statusRationale && <span className="block truncate text-[12px] text-muted">{o.statusRationale}</span>}
                             {o.needsReassessment && <span className="block text-[12px] text-gold-deep">Changed since assessed: re-assess</span>}
+                            {o.proposedStatus && o.proposedStatus !== o.status && (
+                              <span className="block text-[12px] text-muted">The evidence suggests: {OBLIGATION_STATUS_LABEL[o.proposedStatus]}</span>
+                            )}
                           </span>
                           <span className="text-[12.5px] text-body">
                             {o.party.split(" & ").map((p) => ROLE_LABEL[p] ?? p).join(" & ")}

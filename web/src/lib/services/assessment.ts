@@ -1,7 +1,7 @@
-// Step 5 (gap assessment) and step 6 (roadmap), Stage 1 form: the reviewer
-// builds the initial assessment from the questionnaire answers and the
-// client interview, because the evidence workflow arrives in Stage 2
-// (spec §11). The engine rules that already hold:
+// Step 5 (gap assessment) and step 6 (roadmap). The evidence on file
+// proposes a status (services/evidence.ts); the reviewer confirms it here,
+// with the questionnaire answers and the client interview as further
+// sources. The engine rules:
 //   - an obligation is marked compliant only with a recorded rationale;
 //   - every gap or partial obligation has exactly one roadmap action.
 
@@ -26,7 +26,7 @@ export async function assessObligation(
   if (!obligation.active) throw new ValidationError("This obligation no longer applies.");
   const reason = rationale.trim();
   if (status === "COMPLIANT" && reason.length < 20) {
-    throw new ValidationError("Record why the obligation is met (at least a sentence). Evidence will be required from Stage 2.");
+    throw new ValidationError("Record why the obligation is met (at least a sentence): the evidence you relied on, or why none is needed.");
   }
 
   const updated = await tx.systemObligation.update({

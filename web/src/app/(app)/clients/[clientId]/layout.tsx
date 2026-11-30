@@ -11,6 +11,9 @@ export default async function ClientLayout({ children, params }: LayoutProps<"/c
   const client = await withTenant(ctx, (tx) => requireClient(tx, ctx, clientId));
   const base = `/clients/${client.id}`;
   const open = aiActApplies(client);
+  // Why a step is locked, shown under it instead of what it does.
+  const lockedHint = client.applicability ? null : "Opens after the applicability check";
+  const closedHint = open ? null : client.applicability ? "Closed: the AI Act does not apply" : "Opens after the applicability check";
 
   return (
     <div className="flex flex-1 flex-col md:flex-row">
@@ -27,14 +30,13 @@ export default async function ClientLayout({ children, params }: LayoutProps<"/c
         </div>
         <ClientNav
           items={[
-            { href: `${base}/overview`, label: "Overview", hint: "Where the company stands", disabled: !client.applicability },
+            { href: `${base}/overview`, label: "Overview", hint: lockedHint ?? "Where the company stands", disabled: !client.applicability },
             { href: `${base}/applicability`, label: "Applicability check", hint: client.applicability ? undefined : "Start here" },
-            { href: `${base}/inventory`, label: "AI inventory", hint: "Systems, classification, obligations", disabled: !open },
-            // Step 4 (evidence) is Stage 2 of the spec: shown so the six steps read in order.
-            { href: `${base}/evidence`, label: "Evidence", hint: "Step 4 · Stage 2, coming next", disabled: true },
-            { href: `${base}/gap-assessment`, label: "Gap assessment", hint: "Status of every obligation", disabled: !open },
-            { href: `${base}/roadmap`, label: "Compliance roadmap", hint: "Actions from the gap assessment", disabled: !open },
-            { href: `${base}/documents`, label: "Documents", hint: "PDF deliverables and their review", disabled: !open },
+            { href: `${base}/inventory`, label: "AI inventory", hint: closedHint ?? "Systems, classification, obligations", disabled: !open },
+            { href: `${base}/evidence`, label: "Evidence", hint: closedHint ?? "Files, links and notes per obligation", disabled: !open },
+            { href: `${base}/gap-assessment`, label: "Gap assessment", hint: closedHint ?? "Status of every obligation", disabled: !open },
+            { href: `${base}/roadmap`, label: "Compliance roadmap", hint: closedHint ?? "Actions from the gap assessment", disabled: !open },
+            { href: `${base}/documents`, label: "Documents", hint: closedHint ?? "PDF deliverables and their review", disabled: !open },
             { href: `${base}/team`, label: "Team", hint: "People and invitations" },
             { href: `${base}/audit`, label: "Audit log" },
           ]}

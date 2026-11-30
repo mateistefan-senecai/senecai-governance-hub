@@ -74,3 +74,15 @@ export function formatDate(d: Date | string | null | undefined): string {
 export function roleList(roles: string[]): string {
   return roles.length ? roles.map((r) => ROLE_LABEL[r] ?? r).join(" & ") : "No role";
 }
+
+export const EVIDENCE_QUALITY_LABEL: Record<string, string> = {
+  SUFFICIENT: "Sufficient",
+  PARTIAL: "Partial",
+  INSUFFICIENT: "Insufficient",
+};
+
+export const EVIDENCE_QUALITY_TONE: Record<string, TagTone> = {
+  SUFFICIENT: "outline",
+  PARTIAL: "prelim",
+  INSUFFICIENT: "gold-fill",
+};
