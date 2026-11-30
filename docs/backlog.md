@@ -15,6 +15,15 @@ item that has become relevant. Remove an item when it is done.
   as a subprocessor in the platform's GDPR documentation), the sending address, and
   whether SenecAI should also get an email on new demo or consultation requests.
 
+- **Templates** (spec §7: AI use policy, AI literacy record, vendor documentation
+  request, transparency notice, FRIA, risk management file, Annex IV skeleton, incident
+  procedure, system record, classification memo) — on hold (30 Nov 2026). The product owner
+  is looking at official templates (European Commission or other institutions) to use as
+  the wording. Plan once they are chosen: the wording becomes versioned legal content with
+  placeholders; the Hub fills them from the record without AI first, they go through the
+  document review states, and an approved one is attached as evidence to its obligation.
+  AI drafting is added once the AI provider is decided.
+
 ## Open decisions (spec §12)
 
 Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
