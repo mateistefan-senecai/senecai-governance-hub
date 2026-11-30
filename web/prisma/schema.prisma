@@ -29,7 +29,26 @@ model User {
   name         String
   createdAt    DateTime @default(now())
 
-  memberships Membership[]
+  memberships    Membership[]
+  passwordResets PasswordReset[]
+}
+
+/// A one-time link to set a new password, valid for an hour. Only the
+/// SHA-256 of the token is stored. Global identity, like User: row-level
+/// security shows a reset only to a transaction carrying its token's hash or
+/// its user's id in app.reset_user (migration `password_resets`).
+model PasswordReset {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash     String    @unique
+  /// "self" (forgot-password email) or "admin" (link made by an org admin).
+  requestedBy   String
+  expiresAt     DateTime
+  usedAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([userId, createdAt])
 }
 
 // ── Tenancy ─────────────────────────────────────────────────────────────

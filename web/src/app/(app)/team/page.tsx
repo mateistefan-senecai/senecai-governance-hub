@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { canAdmin } from "@/lib/authz";
 import { inviteAction, renewInviteAction, revokeInviteAction } from "@/lib/actions/invitations";
 import { InviteForm, RenewLink } from "@/components/invite-form";
+import { adminResetLinkAction } from "@/lib/actions/password-reset";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel, PanelHeading } from "@/components/ui/panel";
 import { Tag } from "@/components/ui/tag";
@@ -56,28 +57,35 @@ export default async function TeamPage() {
                         : []
                       : m.assignments.map((a) => a.client);
                 return (
-                  <li key={m.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-[13px]">
-                    <span>
-                      <span className="font-semibold text-ink">{m.user.name}</span>
-                      <span className="ml-2 text-muted">{m.user.email}</span>
-                      <span className="mt-0.5 block text-[12px] text-muted">
-                        {where.length === 0
-                          ? "No client assigned yet"
-                          : where.map((c, i) => (
-                              <span key={c.id || i}>
-                                {i > 0 && ", "}
-                                {c.id ? (
-                                  <Link href={`/clients/${c.id}/team`} className="underline-offset-2 hover:underline">
-                                    {c.name}
-                                  </Link>
-                                ) : (
-                                  c.name
-                                )}
-                              </span>
-                            ))}
+                  <li key={m.id} className="px-5 py-3 text-[13px]">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <span>
+                        <span className="font-semibold text-ink">{m.user.name}</span>
+                        <span className="ml-2 text-muted">{m.user.email}</span>
+                        <span className="mt-0.5 block text-[12px] text-muted">
+                          {where.length === 0
+                            ? "No client assigned yet"
+                            : where.map((c, i) => (
+                                <span key={c.id || i}>
+                                  {i > 0 && ", "}
+                                  {c.id ? (
+                                    <Link href={`/clients/${c.id}/team`} className="underline-offset-2 hover:underline">
+                                      {c.name}
+                                    </Link>
+                                  ) : (
+                                    c.name
+                                  )}
+                                </span>
+                              ))}
+                        </span>
                       </span>
-                    </span>
-                    <Tag tone={m.role === "ORG_ADMIN" ? "ink-fill" : "outline"}>{MEMBER_ROLE_LABEL[m.role]}</Tag>
+                      <Tag tone={m.role === "ORG_ADMIN" ? "ink-fill" : "outline"}>{MEMBER_ROLE_LABEL[m.role]}</Tag>
+                    </div>
+                    {m.userId !== ctx.userId && (
+                      <div className="mt-2">
+                        <RenewLink action={adminResetLinkAction} fields={{ membershipId: m.id }} label="Password reset link" />
+                      </div>
+                    )}
                   </li>
                 );
               })}

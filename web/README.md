@@ -51,8 +51,11 @@ npm test
   expires, renewing or withdrawing a link kills the old one, an existing account joins
   with its own password, invitations are invisible to another firm and to a visitor
   without the token, and SenecAI loses the right to re-invite a firm once it has joined.
+- `tests/password-reset.test.ts`: a reset link works once and for an hour, using it cancels
+  the account's other links, self-service requests are limited, and an admin cannot reset
+  someone who also belongs to another organisation.
 
-The last five, and the document tests in `tests/tenant-isolation.test.ts`, need a
+The last six, and the document tests in `tests/tenant-isolation.test.ts`, need a
 seeded database.
 
 `npx tsx scripts/pdf-samples.ts <dir>` writes one sample PDF of each deliverable from
@@ -280,3 +283,14 @@ does not change the input hash or mark documents outdated.
 **Feedback.** A "Send feedback" button on every signed-in screen sends the message, the
 user's name and email and the page path to SenecAI's request inbox (`/demo-requests`),
 as a request whose topic starts with `Feedback:`.
+
+**Password reset.** "Forgot your password?" on the sign-in page (`/forgot-password`) emails a
+link valid once and for 60 minutes (at most three requests per account per hour; the page
+never says whether the account exists). Without an email provider nothing is sent, so an org
+admin can also make a link from `/team` ("Password reset link") and pass it on, for
+members who belong to their organisation only: someone who also works in another
+organisation can only reset their own password, so no admin can take over access to another
+firm's data. The link opens `/reset-password/<token>`; only the token's SHA-256 is stored,
+and row-level security (migration `password_resets`) shows a reset only to a transaction
+carrying its token or its user. Setting a new password cancels the account's other links.
+Sessions already open stay open until they expire.

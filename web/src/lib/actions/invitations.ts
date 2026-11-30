@@ -23,7 +23,7 @@ import { createFirm, renewFirmInvitation } from "@/lib/services/firms";
 import { actor, run, str } from "./run";
 
 /** What an invite form shows after sending: the link to pass on when no email went out. */
-export type InviteState = { ok: boolean; error?: string; name?: string; email?: string; link?: string; emailed?: boolean };
+export type InviteState = { ok: boolean; error?: string; name?: string; email?: string; link?: string; emailed?: boolean; kind?: "invite" | "reset" };
 
 const inviterOf = (ctx: Ctx): Inviter => ({ ...actor(ctx), role: ctx.role, membershipId: ctx.membershipId, clientId: ctx.clientId });
 

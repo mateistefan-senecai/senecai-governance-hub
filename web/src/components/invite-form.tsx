@@ -15,12 +15,16 @@ export function InviteResult({ state }: { state: InviteState }) {
   return (
     <div role="status" className="mt-4 rounded-xl border border-gold/30 bg-gold-tint/60 p-4 text-[13px] text-ink">
       <p className="font-semibold">
-        {state.emailed
+        {state.kind === "reset"
+          ? `Password reset link for ${state.name ?? "this person"}. Send it to them yourself.`
+          : state.emailed
           ? `Invitation emailed${state.email ? ` to ${state.email}` : ""}.`
           : `Invitation ready${state.name ? ` for ${state.name}` : ""}. No email was sent: send them this link yourself.`}
       </p>
       <p className="mt-1 text-[12px] text-muted">
-        {state.emailed
+        {state.kind === "reset"
+          ? "It works once and expires in 60 minutes. Whoever opens it can set the password, so send it only to them."
+          : state.emailed
           ? "You can also send this link yourself. It works once and expires in 14 days."
           : "It works once and expires in 14 days. Anyone with the link can create the account, so send it only to the person invited."}
       </p>

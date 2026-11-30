@@ -72,3 +72,22 @@ export async function withInviteToken<T>(
     return fn(tx, enter);
   });
 }
+
+/**
+ * Runs `fn` for a password reset, with no tenant. Under RLS it sees only the
+ * reset whose token hash it carries; `forUser` widens that to one user's
+ * resets once the app has identified the user (migration `password_resets`).
+ */
+export async function withPasswordReset<T>(
+  scope: { tokenHash?: string; userId?: string },
+  fn: (tx: Tx, forUser: (userId: string) => Promise<void>) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$executeRawUnsafe(SET_APP_ROLE);
+    await tx.$executeRaw`SELECT set_config('app.reset_token', ${scope.tokenHash ?? ""}, true), set_config('app.reset_user', ${scope.userId ?? ""}, true)`;
+    const forUser = async (userId: string) => {
+      await tx.$executeRaw`SELECT set_config('app.reset_user', ${userId}, true)`;
+    };
+    return fn(tx, forUser);
+  });
+}
