@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { ForbiddenError } from "@/lib/authz";
 import { ValidationError } from "@/lib/services/classification";
@@ -19,6 +20,10 @@ export async function run(back: string, fn: () => Promise<{ to?: string; notice?
     throw e;
   }
   const to = result?.to ?? back;
+  // Layouts (e.g. the client menu, whose steps unlock with the applicability
+  // result) are kept across navigations; without this they would show the
+  // state from before the change until the page is reloaded.
+  revalidatePath("/", "layout");
   redirect(result?.notice ? withParam(to, "notice", result.notice) : to);
 }
 
