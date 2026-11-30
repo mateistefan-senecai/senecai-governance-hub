@@ -1,8 +1,9 @@
 import { Archivo } from "next/font/google";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { LANDING_URL } from "@/lib/site";
 
-// Shared frame of the public pages ("/" and /request-demo): the warm cream
+// Shared frame of the public pages (/request-demo): the warm cream
 // look of the original design handoff, Archivo, gold accents.
 const archivo = Archivo({
   subsets: ["latin", "latin-ext"],
@@ -10,11 +11,12 @@ const archivo = Archivo({
   variable: "--font-archivo",
 });
 
+// Sections of the landing page, which lives on senecai.eu (see src/lib/site.ts).
 export const NAV_LINKS = [
-  { href: "/#workflow", label: "How it works" },
-  { href: "/#who", label: "Who it's for" },
-  { href: "/#deliverables", label: "Deliverables" },
-  { href: "/#principles", label: "Principles" },
+  { href: `${LANDING_URL}#workflow`, label: "How it works" },
+  { href: `${LANDING_URL}#who`, label: "Who it's for" },
+  { href: `${LANDING_URL}#deliverables`, label: "Deliverables" },
+  { href: `${LANDING_URL}#principles`, label: "Principles" },
 ];
 
 const FOCUS = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#A67C1A] focus-visible:outline-offset-2";
@@ -37,16 +39,16 @@ export function MarketingShell({ children, showDemoButton = true }: { children: 
       style={{ fontFamily: "var(--font-archivo), system-ui, sans-serif" }}
     >
       <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 py-5 sm:px-10">
-        <Link href="/" className={`block rounded ${FOCUS}`}>
+        <a href={LANDING_URL} className={`block rounded ${FOCUS}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
           <img src="/images/senecai-logo.png" alt="SenecAI Governance Hub" className="block h-10 w-auto sm:h-11" />
-        </Link>
+        </a>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
           <nav aria-label="Main" className="hidden flex-wrap gap-6 text-sm font-semibold text-[#5E594F] md:flex">
             {NAV_LINKS.map((link) => (
-              <Link key={link.href} href={link.href} className={`rounded hover:text-[#8A6512] ${FOCUS}`}>
+              <a key={link.href} href={link.href} className={`rounded hover:text-[#8A6512] ${FOCUS}`}>
                 {link.label}
-              </Link>
+              </a>
             ))}
           </nav>
           <div className="flex items-center gap-5">
