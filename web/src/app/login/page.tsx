@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -7,6 +8,7 @@ import { Suspense, useState } from "react";
 function LoginForm() {
   const searchParams = useSearchParams();
   const callbackUrl = searchParams.get("callbackUrl") ?? "/home";
+  const resetDone = searchParams.get("reset") === "done";
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -56,6 +58,11 @@ function LoginForm() {
           className="mt-1.5 block w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-[14px] text-ink"
         />
       </div>
+      {resetDone && !error && (
+        <p role="status" className="text-[13px] text-ink">
+          Your password was changed. Sign in with the new one.
+        </p>
+      )}
       {error && <p className="text-[13px] text-red-700">{error}</p>}
       <button
         type="submit"
@@ -64,6 +71,11 @@ function LoginForm() {
       >
         {loading ? "Signing in…" : "Sign in"}
       </button>
+      <p className="text-center text-[12.5px]">
+        <Link href="/forgot-password" className="text-muted underline-offset-2 hover:text-ink hover:underline">
+          Forgot your password?
+        </Link>
+      </p>
     </form>
   );
 }
