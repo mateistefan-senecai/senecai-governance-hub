@@ -777,16 +777,17 @@ function GapSection({ snap, narrative }: { snap: Snapshot; narrative: Narrative 
 
       <View style={s.section} break>
         <Text style={s.kicker}>Evidence index</Text>
-        <Text style={[s.h3, { marginTop: 3 }]}>Evidence the legal content expects</Text>
+        <Text style={[s.h3, { marginTop: 3 }]}>Evidence expected and on file</Text>
         <Text style={[s.muted, { marginTop: 3, marginBottom: 8 }]}>
-          Evidence is collected and linked in the repository from Stage 2; none is recorded against these obligations yet.
+          For each obligation, the evidence the legal content expects and what the company has provided in the Governance Hub, with the
+          reviewer&apos;s rating. The files themselves stay in the Hub.
         </Text>
         <Table
           cols={[
             { title: "Scope", width: "20%" },
             { title: "Article", width: "13%" },
-            { title: "Evidence expected", width: "52%" },
-            { title: "Provided", width: "15%" },
+            { title: "Evidence expected · on file", width: "55%" },
+            { title: "Provided", width: "12%" },
           ]}
           rows={[
             ...company.map((o) => ({ scope: "Company-wide", o })),
@@ -795,11 +796,31 @@ function GapSection({ snap, narrative }: { snap: Snapshot; narrative: Narrative 
             scope,
             <Text key="a" style={s.cite}>{o.article}</Text>,
             <View key="e">
-              {o.evidenceExpected.map((e, j) => (
-                <Bullet key={j}>{e}</Bullet>
-              ))}
+              {[...o.evidenceExpected, ...(o.evidence?.some((x) => !o.evidenceExpected.includes(x.requirement)) ? ["Other"] : [])].map((e, j) => {
+                const items = (o.evidence ?? []).filter((x) => x.requirement === e);
+                return (
+                  <View key={j}>
+                    <Bullet>
+                      <Text style={s.strong}>{e}</Text>
+                    </Bullet>
+                    {items.length === 0 ? (
+                      <Text style={[s.muted, { marginLeft: 10, marginBottom: 2 }]}>Nothing on file</Text>
+                    ) : (
+                      items.map((x, k) => (
+                        <Text key={k} style={{ marginLeft: 10, marginBottom: 2 }}>
+                          {x.title} ({x.kind === "FILE" ? "file" : x.kind === "LINK" ? "link" : "note"}, {date(x.addedAt)}) ·{" "}
+                          {x.quality ? x.quality.charAt(0) + x.quality.slice(1).toLowerCase() : "not yet rated"}
+                        </Text>
+                      ))
+                    )}
+                  </View>
+                );
+              })}
             </View>,
-            "None yet",
+            (() => {
+              const ok = o.evidenceExpected.filter((r) => (o.evidence ?? []).some((x) => x.requirement === r && x.quality !== "INSUFFICIENT")).length;
+              return `${ok} of ${o.evidenceExpected.length}`;
+            })(),
           ])}
         />
       </View>

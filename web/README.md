@@ -54,8 +54,11 @@ npm test
 - `tests/password-reset.test.ts`: a reset link works once and for an hour, using it cancels
   the account's other links, self-service requests are limited, and an admin cannot reset
   someone who also belongs to another organisation.
+- `tests/evidence.test.ts`: the status proposed from the ratings, who may add, rate and
+  remove evidence, file type and size checks, a change after assessment reopens it, and
+  another firm sees neither the evidence nor its file.
 
-The last six, and the document tests in `tests/tenant-isolation.test.ts`, need a
+The last seven, and the document tests in `tests/tenant-isolation.test.ts`, need a
 seeded database.
 
 `npx tsx scripts/pdf-samples.ts <dir>` writes one sample PDF of each deliverable from
@@ -296,3 +299,19 @@ firm's data. The link opens `/reset-password/<token>`; only the token's SHA-256 
 and row-level security (migration `password_resets`) shows a reset only to a transaction
 carrying its token or its user. Setting a new password cancels the account's other links.
 Sessions already open stay open until they expire.
+
+**Evidence (step 4).** Built ahead of the spec's Stage 2 for the pilot (decided 30 Nov 2026),
+in a lean form (`services/evidence.ts`, migration `evidence`). Each obligation lists the
+evidence the legal content expects (`evidenceExpected`); anyone with access to the client adds
+a file (up to 4 MB: PDF, Office, images, text), a link or a note against one of those items,
+or "Other". Only a reviewer rates an item sufficient, partial or insufficient (a comment is
+required unless sufficient); the person who added it or a reviewer may remove it, and the
+audit log keeps the record. From the ratings the platform proposes the obligation's status
+(compliant when every expected item has sufficient evidence, partial when anything usable is
+on file, gap otherwise), shown on the obligation and in the gap assessment, where the reviewer
+confirms it. Any change to the evidence after an assessment sets `needsReassessment`, and the
+gap assessment PDF's evidence index lists what is on file. Evidence completeness (expected
+items with evidence not rated insufficient) shows per system in the inventory and per
+obligation on `/clients/<id>/evidence`. Files are stored in the database (`EvidenceFile`,
+row-level security) and downloaded through `/clients/<id>/evidence/<id>/file` as
+attachments only; server actions accept up to 4.4 MB (`next.config.ts`).

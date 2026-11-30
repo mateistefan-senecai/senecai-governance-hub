@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/clients/**": ["./assets/**"],
   },
+  // Evidence files are uploaded through server actions: 4 MB per file
+  // (src/lib/services/evidence.ts) plus room for the multipart overhead, under
+  // Vercel's 4.5 MB request limit.
+  experimental: {
+    serverActions: { bodySizeLimit: "4.4mb" },
+  },
   // Old prototype URLs that people may have bookmarked.
   async redirects() {
     return [

@@ -90,6 +90,8 @@ model Organization {
   auditEvents       AuditEvent[]
   notifications     Notification[]
   invitations       Invitation[]
+  evidenceItems     EvidenceItem[]
+  evidenceFiles     EvidenceFile[]
 }
 
 enum MemberRole {
@@ -146,6 +148,7 @@ model Client {
   obligations   SystemObligation[]
   notifications Notification[]
   invitations   Invitation[]
+  evidenceItems EvidenceItem[]
 
   @@index([organizationId])
 }
@@ -359,10 +362,75 @@ model SystemObligation {
   createdAt         DateTime          @default(now())
   updatedAt         DateTime          @updatedAt
 
-  actions Action[]
+  actions  Action[]
+  evidence EvidenceItem[]
 
   @@unique([systemId, obligationKey])
   @@index([clientId])
+}
+
+// ── Step 4: evidence (spec §4, §5, §8) ───────────────────────────────────
+
+enum EvidenceKind {
+  FILE // uploaded file, bytes in EvidenceFile
+  LINK // a URL to where the document lives (intranet, SharePoint, vendor portal…)
+  NOTE // a written statement, e.g. how a control works
+}
+
+/// The reviewer's rating of one evidence item (spec §4, step 4).
+enum EvidenceQuality {
+  SUFFICIENT
+  PARTIAL
+  INSUFFICIENT
+}
+
+/// One piece of evidence for one obligation, against one of the items the
+/// legal content expects (`requirement`, the text of an `evidenceExpected`
+/// entry, or "Other"). Anyone with access to the client can add it; only a
+/// reviewer rates it. Adding, rating or removing evidence proposes a new
+/// status for the obligation and, once it was assessed, reopens it.
+model EvidenceItem {
+  id                 String           @id @default(cuid())
+  organizationId     String
+  organization       Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  clientId           String
+  client             Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  systemObligationId String
+  systemObligation   SystemObligation @relation(fields: [systemObligationId], references: [id], onDelete: Cascade)
+  requirement        String
+  kind               EvidenceKind
+  title              String
+  url                String?
+  note               String?
+  fileName           String?
+  mimeType           String?
+  byteSize           Int?
+  sha256             String?
+  addedById          String
+  addedByName        String
+  createdAt          DateTime         @default(now())
+  quality            EvidenceQuality?
+  qualityComment     String?
+  reviewedById       String?
+  reviewedByName     String?
+  reviewedAt         DateTime?
+
+  file EvidenceFile?
+
+  @@index([clientId])
+  @@index([systemObligationId])
+}
+
+/// The bytes of an uploaded evidence file, kept apart so lists never load them.
+/// Stored in the EU database for the pilot; object storage comes before real
+/// clients (docs/backlog.md).
+model EvidenceFile {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  evidenceId     String       @unique
+  evidence       EvidenceItem @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  data           Bytes
 }
 
 enum ActionType {
