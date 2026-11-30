@@ -72,5 +72,14 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
 
 ## Next build stages
 
-- Stage 2: evidence (step 4), evidence repository, evidence-based gap assessment,
-  templates with AI drafting.
+- Stage 2, started early (30 Nov 2026, the product owner: "build evidence right now"): a lean
+  evidence step is built (files, links and notes per expected item, reviewer ratings, a
+  proposed status, completeness, reassessment on change, the evidence index in the gap PDF).
+  Still to build from Stage 2: templates with AI drafting (waits on the AI provider), file
+  versions, owners, review and expiry dates, automatic links to vendor documents, one file
+  supporting several obligations, private folders for lawyers' notes, and closing a
+  roadmap action only with completion evidence.
+- Before real clients upload evidence: move evidence files from the database to object
+  storage in the EU (signed URLs), add a virus scan, set retention per client, and cover
+  evidence files in the platform's GDPR documents. In the pilot, files sit in the EU database,
+  4 MB each; the pilot agreement should say how test files are deleted at the end.

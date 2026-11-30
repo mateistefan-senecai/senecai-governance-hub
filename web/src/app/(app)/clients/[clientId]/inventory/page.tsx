@@ -11,27 +11,43 @@ import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { StatTile } from "@/components/ui/stat-tile";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { getContentVersion } from "@/lib/content/current";
+import { completeness, percent } from "@/lib/services/evidence";
 import { CLASSIFICATION_STATUS_LABEL, ORIGIN_LABEL, RISK_LABEL, RISK_TONE, roleList } from "@/lib/labels";
 
 export default async function InventoryPage({ params }: PageProps<"/clients/[clientId]/inventory">) {
   const { clientId } = await params;
   const ctx = await getCtx();
-  const { client, systems, company } = await withTenant(ctx, async (tx) => {
+  const { client, systems, company, expected } = await withTenant(ctx, async (tx) => {
     const client = await requireClient(tx, ctx, clientId);
     const systems = await tx.aiSystem.findMany({
       where: { clientId: client.id },
       orderBy: { name: "asc" },
       include: {
         classifications: { where: { isCurrent: true }, select: { status: true, effective: true } },
-        systemObligations: { select: { status: true, active: true, needsReassessment: true } },
+        systemObligations: {
+          select: {
+            status: true,
+            active: true,
+            needsReassessment: true,
+            obligationKey: true,
+            contentVersion: true,
+            evidence: { select: { requirement: true, quality: true } },
+          },
+        },
       },
     });
+    const versions = [...new Set(systems.flatMap((s) => s.systemObligations.map((o) => o.contentVersion)))];
+    const expected = new Map<string, string[]>();
+    for (const v of versions) {
+      for (const o of (await getContentVersion(tx, v)).obligations) expected.set(`${v}|${o.key}`, o.evidenceExpected);
+    }
     // Company-level obligations (e.g. AI literacy) count once for the client.
     const company = await tx.systemObligation.findMany({
       where: { clientId: client.id, systemId: null },
       select: { status: true, active: true, needsReassessment: true },
     });
-    return { client, systems, company };
+    return { client, systems, company, expected };
   });
   if (!aiActApplies(client)) redirect(`/clients/${client.id}/applicability`);
 
@@ -93,7 +109,7 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
                   <th className="px-4 py-3 font-semibold">Role</th>
                   <th className="px-4 py-3 font-semibold">Risk class</th>
                   <th className="px-4 py-3 font-semibold">Open obligations</th>
-                  <th className="px-4 py-3 font-semibold" title="Share of required evidence provided — arrives with the evidence workflow (Stage 2)">
+                  <th className="px-4 py-3 font-semibold" title="Share of the expected evidence on file, not rated insufficient">
                     Evidence
                   </th>
                   <th className="px-4 py-3 font-semibold">Next action</th>
@@ -142,7 +158,18 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
                           <span className="text-disabled">—</span>
                         )}
                       </td>
-                      <td className="px-4 py-3.5 text-[12px] text-disabled">Stage 2</td>
+                      <td className="px-4 py-3.5">
+                        {(() => {
+                          const pct = percent(active.map((o) => completeness(expected.get(`${o.contentVersion}|${o.obligationKey}`) ?? [], o.evidence)));
+                          return pct === null ? (
+                            <span className="text-disabled">—</span>
+                          ) : (
+                            <Link href={`${base}/evidence`} className="block w-24" title="Open the evidence step">
+                              <ProgressBar percent={pct} showLabel />
+                            </Link>
+                          );
+                        })()}
+                      </td>
                       <td className="px-4 py-3.5">
                         {step ? (
                           <Link

@@ -33,8 +33,7 @@ export default async function ClientLayout({ children, params }: LayoutProps<"/c
             { href: `${base}/overview`, label: "Overview", hint: lockedHint ?? "Where the company stands", disabled: !client.applicability },
             { href: `${base}/applicability`, label: "Applicability check", hint: client.applicability ? undefined : "Start here" },
             { href: `${base}/inventory`, label: "AI inventory", hint: closedHint ?? "Systems, classification, obligations", disabled: !open },
-            // Step 4 (evidence) is Stage 2 of the spec: shown so the six steps read in order.
-            { href: `${base}/evidence`, label: "Evidence", hint: "Step 4 · not available yet", disabled: true },
+            { href: `${base}/evidence`, label: "Evidence", hint: closedHint ?? "Files, links and notes per obligation", disabled: !open },
             { href: `${base}/gap-assessment`, label: "Gap assessment", hint: closedHint ?? "Status of every obligation", disabled: !open },
             { href: `${base}/roadmap`, label: "Compliance roadmap", hint: closedHint ?? "Actions from the gap assessment", disabled: !open },
             { href: `${base}/documents`, label: "Documents", hint: closedHint ?? "PDF deliverables and their review", disabled: !open },

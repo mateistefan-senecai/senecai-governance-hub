@@ -56,6 +56,8 @@ export type ObligationSnap = {
   dateProvision: string | null;
   appliesBecause: string;
   evidenceExpected: string[];
+  /** Evidence on file (step 4). Left out when there is none, so documents built before evidence existed keep their hash. */
+  evidence?: EvidenceSnap[];
   status: "NOT_ASSESSED" | "COMPLIANT" | "PARTIAL" | "GAP";
   statusRationale: string | null;
   assessedByName: string | null;
@@ -63,6 +65,14 @@ export type ObligationSnap = {
   needsReassessment: boolean;
   ownerName: string | null;
   contentVersion: string;
+};
+
+export type EvidenceSnap = {
+  requirement: string;
+  kind: "FILE" | "LINK" | "NOTE";
+  title: string;
+  quality: "SUFFICIENT" | "PARTIAL" | "INSUFFICIENT" | null;
+  addedAt: string;
 };
 
 export type VendorDocSnap = { label: string; citation: string; status: string };
@@ -137,14 +147,17 @@ export async function loadClientRecord(tx: Tx, clientId: string) {
     orderBy: [{ name: "asc" }, { createdAt: "asc" }],
     include: {
       classifications: { where: { isCurrent: true } },
-      systemObligations: { where: { active: true }, include: { actions: { include: { enquiry: { select: { id: true } } } } } },
+      systemObligations: {
+        where: { active: true },
+        include: { actions: { include: { enquiry: { select: { id: true } } } }, evidence: { orderBy: { createdAt: "asc" } } },
+      },
       vendorDocuments: { orderBy: { kind: "asc" } },
     },
   });
   // Company-level obligations (systemId null), e.g. AI literacy.
   const company = await tx.systemObligation.findMany({
     where: { clientId, systemId: null, active: true },
-    include: { actions: { include: { enquiry: { select: { id: true } } } } },
+    include: { actions: { include: { enquiry: { select: { id: true } } } }, evidence: { orderBy: { createdAt: "asc" } } },
   });
   const versions = new Set<string>();
   for (const o of company) versions.add(o.contentVersion);
@@ -228,6 +241,9 @@ function obligationSnaps(
       ownerName: o.ownerName,
       contentVersion: o.contentVersion,
     };
+    if (o.evidence.length) {
+      snap.evidence = o.evidence.map((e) => ({ requirement: e.requirement, kind: e.kind, title: e.title, quality: e.quality, addedAt: iso(e.createdAt)! }));
+    }
     return { snap, index };
   });
   // Content-library order follows the articles.
