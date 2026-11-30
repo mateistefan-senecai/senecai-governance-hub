@@ -31,6 +31,13 @@ export default async function ApplicabilityPage({ params }: PageProps<"/clients/
         crumb="Before the six steps"
         title="Applicability check"
         subtitle="A few questions about the company decide which regulations apply, each with the provision it rests on. A positive AI Act result opens the AI inventory."
+        actions={
+          aiActApplies(client) && (
+            <Button variant="gold" size="lg" href={`/clients/${client.id}/inventory`}>
+              Open the AI inventory →
+            </Button>
+          )
+        }
       />
       <div className="grid gap-6 p-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
         <QuestionnaireForm
@@ -41,6 +48,18 @@ export default async function ApplicabilityPage({ params }: PageProps<"/clients/
         />
 
         <div className="space-y-4 xl:sticky xl:top-6">
+          {aiActApplies(client) && (
+            <div className="rounded-2xl border border-gold/30 bg-gold-tint p-5 shadow-[0_20px_40px_-24px_rgb(138_90_51/45%)]">
+              <p className="font-narrow text-[10.5px] font-semibold uppercase tracking-micro-wide text-gold-deep">Next step · 1 of 6</p>
+              <h2 className="mt-1 font-display text-[19px] font-semibold leading-snug text-ink">The AI Act applies to {client.name}</h2>
+              <p className="mt-1.5 text-[13px] leading-relaxed text-body">
+                List the AI systems the company builds, buys or uses. Each one is then classified and gets its obligations.
+              </p>
+              <Button variant="gold" size="lg" href={`/clients/${client.id}/inventory`} className="mt-4 w-full">
+                Open the AI inventory →
+              </Button>
+            </div>
+          )}
           {!result ? (
             <Panel>
               <p className="text-[13.5px] text-muted">The result appears here once the check has been run.</p>
@@ -93,13 +112,6 @@ export default async function ApplicabilityPage({ params }: PageProps<"/clients/
                   </li>
                 ))}
               </ul>
-              {aiActApplies(client) && (
-                <div className="border-t border-hairline px-5 py-3">
-                  <Button variant="primary" href={`/clients/${client.id}/inventory`}>
-                    Open the AI inventory →
-                  </Button>
-                </div>
-              )}
             </Panel>
           )}
           {result && result.reasoning.length > 0 && (
