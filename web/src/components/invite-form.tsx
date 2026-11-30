@@ -28,6 +28,9 @@ export function InviteResult({ state }: { state: InviteState }) {
           ? "You can also send this link yourself. It works once and expires in 14 days."
           : "It works once and expires in 14 days. Anyone with the link can create the account, so send it only to the person invited."}
       </p>
+      {state.kind !== "reset" && !state.emailed && state.emailNote && (
+        <p className="mt-1 text-[12px] text-muted">Why no email: {state.emailNote}</p>
+      )}
       <div className="mt-3 flex gap-2">
         <input readOnly value={state.link} aria-label="Invitation link" className={`${INPUT} mt-0 font-mono text-[11.5px]`} onFocus={(e) => e.currentTarget.select()} />
         <button

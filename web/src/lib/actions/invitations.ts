@@ -23,7 +23,7 @@ import { createFirm, renewFirmInvitation } from "@/lib/services/firms";
 import { actor, run, str } from "./run";
 
 /** What an invite form shows after sending: the link to pass on when no email went out. */
-export type InviteState = { ok: boolean; error?: string; name?: string; email?: string; link?: string; emailed?: boolean; kind?: "invite" | "reset" };
+export type InviteState = { ok: boolean; error?: string; name?: string; email?: string; link?: string; emailed?: boolean; emailNote?: string; kind?: "invite" | "reset" };
 
 const inviterOf = (ctx: Ctx): Inviter => ({ ...actor(ctx), role: ctx.role, membershipId: ctx.membershipId, clientId: ctx.clientId });
 
@@ -45,12 +45,12 @@ export async function inviteAction(_prev: InviteState, form: FormData): Promise<
       const { invitation, token } = await createInvitation(tx, inviterOf(ctx), input);
       const client = invitation.clientId ? await tx.client.findUnique({ where: { id: invitation.clientId }, select: { name: true } }) : null;
       const email = await emailInvitation(tx, invitation, token, { organizationName: ctx.orgName, clientName: client?.name });
-      return { invitation, token, emailed: email.status === "sent" };
+      return { invitation, token, emailed: email.status === "sent", emailNote: email.status === "sent" ? undefined : `${email.status}: ${email.detail ?? ""}` };
     }),
   );
   if ("error" in result) return { ok: false, error: result.error };
   revalidatePath(str(form, "back") || "/team");
-  return { ok: true, name: result.invitation.name, email: result.invitation.email, link: invitationLink(result.token), emailed: result.emailed };
+  return { ok: true, name: result.invitation.name, email: result.invitation.email, link: invitationLink(result.token), emailed: result.emailed, emailNote: result.emailNote };
 }
 
 /** A new link for a pending invitation; the old link stops working. */
@@ -61,12 +61,12 @@ export async function renewInviteAction(_prev: InviteState, form: FormData): Pro
       const { invitation, token } = await renewInvitation(tx, inviterOf(ctx), str(form, "invitationId"));
       const client = invitation.clientId ? await tx.client.findUnique({ where: { id: invitation.clientId }, select: { name: true } }) : null;
       const email = await emailInvitation(tx, invitation, token, { organizationName: ctx.orgName, clientName: client?.name });
-      return { invitation, token, emailed: email.status === "sent" };
+      return { invitation, token, emailed: email.status === "sent", emailNote: email.status === "sent" ? undefined : `${email.status}: ${email.detail ?? ""}` };
     }),
   );
   if ("error" in result) return { ok: false, error: result.error };
   revalidatePath(str(form, "back") || "/team");
-  return { ok: true, name: result.invitation.name, email: result.invitation.email, link: invitationLink(result.token), emailed: result.emailed };
+  return { ok: true, name: result.invitation.name, email: result.invitation.email, link: invitationLink(result.token), emailed: result.emailed, emailNote: result.emailNote };
 }
 
 export async function revokeInviteAction(invitationId: string, back: string) {
@@ -151,7 +151,7 @@ export async function createFirmAction(_prev: InviteState, form: FormData): Prom
   );
   if ("error" in result) return { ok: false, error: result.error };
   revalidatePath("/firms");
-  return { ok: true, name: str(form, "adminName"), email: str(form, "adminEmail").toLowerCase(), link: invitationLink(result.token), emailed: result.email.status === "sent" };
+  return { ok: true, name: str(form, "adminName"), email: str(form, "adminEmail").toLowerCase(), link: invitationLink(result.token), emailed: result.email.status === "sent", emailNote: result.email.status === "sent" ? undefined : `${result.email.status}: ${result.email.detail ?? ""}` };
 }
 
 export async function renewFirmInviteAction(_prev: InviteState, form: FormData): Promise<InviteState> {
@@ -159,5 +159,5 @@ export async function renewFirmInviteAction(_prev: InviteState, form: FormData):
   const result = await expected(() => renewFirmInvitation({ ...actor(ctx), role: ctx.role }, str(form, "firmId")));
   if ("error" in result) return { ok: false, error: result.error };
   revalidatePath("/firms");
-  return { ok: true, link: invitationLink(result.token), emailed: result.email.status === "sent" };
+  return { ok: true, link: invitationLink(result.token), emailed: result.email.status === "sent", emailNote: result.email.status === "sent" ? undefined : `${result.email.status}: ${result.email.detail ?? ""}` };
 }
