@@ -28,12 +28,32 @@ item that has become relevant. Remove an item when it is done.
 
 Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
 
-- Pricing model.
+- Pricing model: **proposed by the product owner on 30 Nov 2026**, details still open
+  (see "Pricing (proposed 30 Nov 2026)" below).
 - White-labelling of PDFs (full, or a "powered by" line; PDFs currently keep a small
   "Governance Hub" mention).
 - AI provider and hosting for AI drafting (no-training, EU processing). AI drafting of PDF
   narratives waits on this.
 - Responsibility for approved documents and when a draft counts as legal work product.
+
+## Pricing (proposed 30 Nov 2026)
+
+- **Law firms / lawyers:** EUR 190/month for up to 5 clients, then EUR 70/month for each
+  further client.
+- **Regulated companies (direct, SenecAI clients):** EUR 250 one-off onboarding, which
+  includes support from a SenecAI consultant who reviews the documents; then EUR 60/month.
+
+Open points to settle before it goes on the website or into the app:
+- What counts as a client for the lawyer plan (any client in the workspace, or only active
+  ones; archived clients; billed monthly on the peak or the end-of-month count).
+- The 6th client costs EUR 70 while the first five average EUR 38, and a firm's client
+  could sign up directly for EUR 60 with a consultant included: channel conflict to check.
+- What the EUR 60/month covers after onboarding: consultant review of new systems and
+  documents (spec §2 says consultant access is included in the subscription), and any cap
+  (number of AI systems, review hours) on onboarding and on the monthly plan.
+- Prices with or without VAT; monthly vs annual billing; the pilot period.
+- Nothing in the app yet: no billing, no client-count limit. Spec §12 still lists pricing
+  as open until the Word file is updated.
 
 ## Decided on 26 Nov 2026 (to build)
 
