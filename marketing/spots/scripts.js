@@ -5,6 +5,8 @@ const Z = {
   applicability: { to: { x: 0.55, y: 0.18, s: 0.45 } },
   inventory: { to: { x: 0.2, y: 0.28, s: 0.78 } },
   classification: { to: { x: 0.2, y: 0.4, s: 0.56 } },
+  // The inventory's systems and their risk classes, all five classified.
+  inventoryRisk: { from: { x: 0.19, y: 0.27, s: 0.8 }, to: { x: 0.205, y: 0.4, s: 0.56 } },
   obligations: { to: { x: 0.19, y: 0.08, s: 0.6 } },
   evidence: { to: { x: 0.2, y: 0.04, s: 0.8 } },
   evidenceOb: { to: { x: 0.2, y: 0.12, s: 0.62 } },
@@ -39,7 +41,7 @@ window.SCRIPTS = {
       { type: "title", start: 0, end: 3, lines: ["AI Act compliance used to take", "months of ~spreadsheets.~"] },
       { type: "screen", start: 3, end: 5.2, kicker: "Step 0", caption: "Does the AI Act *apply?*", img: "s-applicability.jpg", zoom: Z.applicability },
       { type: "screen", start: 5.2, end: 8, kicker: "Step 1", caption: "Every AI system. *In one place.*", img: "s-inventory.jpg", zoom: Z.inventory },
-      { type: "screen", start: 8, end: 11, kicker: "Step 2", caption: "Every risk, *classified.*", img: "s-classification.jpg", zoom: Z.classification },
+      { type: "screen", start: 8, end: 11, kicker: "Step 2", caption: "Every risk, *classified.*", img: "s-inventory.jpg", zoom: Z.inventoryRisk },
       { type: "screen", start: 11, end: 14, kicker: "Step 3", caption: "Every obligation, *mapped.*", img: "s-obligations.jpg", zoom: Z.obligations },
       { type: "screen", start: 14, end: 17, kicker: "Step 4", caption: "Every proof, *on file.*", img: "s-evidence.jpg", zoom: Z.evidence },
       { type: "screen", start: 17, end: 20, kicker: "Step 5", caption: "Every gap, *found.*", img: "s-gap.jpg", zoom: Z.gap },
