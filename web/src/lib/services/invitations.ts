@@ -140,11 +140,11 @@ export async function emailInvitation(
   const place = where.clientName ? `${where.clientName}'s AI Act workspace` : where.organizationName;
   const result = await sendEmail({
     to: [invitation.email],
-    subject: `${invitation.invitedByName} invited you to the Governance Hub`,
+    subject: `${invitation.invitedByName} invited you to Actum`,
     text: [
       `Hello ${invitation.name},`,
       "",
-      `${invitation.invitedByName} invited you to ${place} in the SenecAI Governance Hub (EU AI Act).`,
+      `${invitation.invitedByName} invited you to ${place} in Actum by SenecAI, your AI Act compliance workspace.`,
       "",
       `Set your password and sign in here (the link is valid for ${INVITATION_DAYS} days):`,
       invitationLink(token),

@@ -114,7 +114,7 @@ export default async function ClientTeamPage({ params }: PageProps<"/clients/[cl
                         <span className="ml-2 text-[12px] text-muted">
                           · {MEMBER_ROLE_LABEL[inv.role]} · invited by {inv.invitedByName} on {formatDate(inv.createdAt)} ·{" "}
                           {inv.expiresAt < new Date() ? "link expired" : `link valid until ${formatDate(inv.expiresAt)}`}
-                          {inv.emailStatus === "sent" ? " · emailed" : " · not emailed"}
+                          {inv.emailStatus === "sent" ? " · emailed" : ` · not emailed${inv.emailStatus ? ` (${inv.emailStatus})` : ""}`}
                         </span>
                       </span>
                       <form action={revokeInviteAction.bind(null, inv.id, back)}>

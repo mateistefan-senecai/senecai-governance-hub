@@ -22,8 +22,9 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
   return (
     <div className="flex min-h-screen flex-1 flex-col items-center justify-center px-4 py-10">
       <div className="mb-8 text-center">
-        <p className="font-narrow text-[11px] font-semibold uppercase tracking-micro-wide text-gold-hover">SenecAI · EU AI Act</p>
-        <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-ink">Governance Hub</h1>
+        <h1 className="text-[30px] font-semibold tracking-tight text-ink">Actum</h1>
+        <p className="mt-0.5 font-narrow text-[11px] font-semibold uppercase tracking-micro-wide text-gold-hover">by SenecAI</p>
+        <p className="mt-2 text-[13.5px] text-muted">Your AI Act compliance workspace</p>
       </div>
       <div className="w-full max-w-sm rounded-xl border border-hairline bg-surface p-6 shadow-sm">
         {!inv ? (

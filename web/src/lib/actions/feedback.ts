@@ -12,7 +12,7 @@ export type FeedbackState = { ok: boolean; error?: string };
 const REQUESTER_OF_ORG: Record<string, DemoRequesterType> = { LAW_FIRM: "LAW_FIRM", CONSULTANCY: "CONSULTANCY", COMPANY: "COMPANY" };
 
 /**
- * "Send feedback" from any screen of the Hub. Sent by the user on purpose,
+ * "Send feedback" from any screen of Actum. Sent by the user on purpose,
  * with their own name and email and the page they were on (a path, no
  * client data); it lands in SenecAI's request inbox.
  */

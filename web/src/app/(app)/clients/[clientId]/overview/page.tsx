@@ -137,7 +137,7 @@ export default async function OverviewPage({ params }: PageProps<"/clients/[clie
                     <span className="min-w-0">
                       <span className="block text-[13.5px] font-semibold text-ink">{f.name}</span>
                       <span className="block text-[12px] text-muted">
-                        {f.coveredInThisVersion ? "Managed in the Hub" : f.servicesAvailable ? "Not in the Hub yet · SenecAI can help" : "Not covered by the Hub"}
+                        {f.coveredInThisVersion ? "Managed in Actum" : f.servicesAvailable ? "Not in Actum yet · SenecAI can help" : "Not covered by Actum"}
                       </span>
                     </span>
                     <Tag tone={f.coveredInThisVersion ? "gold-fill" : "outline"}>{APPLIES[f.applies]}</Tag>

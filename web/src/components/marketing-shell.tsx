@@ -41,7 +41,7 @@ export function MarketingShell({ children, showDemoButton = true }: { children: 
       <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 py-5 sm:px-10">
         <a href={LANDING_URL} className={`block rounded ${FOCUS}`}>
           {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
-          <img src="/images/senecai-logo.png" alt="SenecAI Governance Hub" className="block h-10 w-auto sm:h-11" />
+          <img src="/images/senecai-logo.png" alt="Actum by SenecAI" className="block h-10 w-auto sm:h-11" />
         </a>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
           <nav aria-label="Main" className="hidden flex-wrap gap-6 text-sm font-semibold text-[#5E594F] md:flex">
@@ -63,7 +63,7 @@ export function MarketingShell({ children, showDemoButton = true }: { children: 
       <main>{children}</main>
 
       <footer className="mx-4 mt-10 flex max-w-[1200px] flex-wrap items-center justify-between gap-5 border-t border-[#EBE3D2] py-9 sm:mx-10 xl:mx-auto">
-        <span className="text-[13px] text-[#8A8378]">© 2026 SenecAI · Governance Hub · EU AI Act</span>
+        <span className="text-[13px] text-[#8A8378]">© 2026 SenecAI · Actum · EU AI Act</span>
         <div className="flex flex-wrap gap-x-[22px] gap-y-2 text-[13px] font-semibold">
           <a href="https://www.senecai.eu/" className={`rounded text-[#A67C1A] hover:text-[#8A6512] ${FOCUS}`}>
             senecai.eu

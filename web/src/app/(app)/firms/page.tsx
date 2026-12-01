@@ -25,9 +25,9 @@ export default async function FirmsPage() {
   return (
     <>
       <PageHeader
-        crumb="SenecAI · Hub vendor"
+        crumb="SenecAI · Actum vendor"
         title="Law firm workspaces"
-        subtitle="Open a workspace for a law firm that uses the Hub for its own clients. The firm's data is never visible to SenecAI: once its admin joins, the firm invites its own people."
+        subtitle="Open a workspace for a law firm that uses Actum for its own clients. The firm's data is never visible to SenecAI: once its admin joins, the firm invites its own people."
         actions={<Button href="/clients">← Clients</Button>}
       />
       <div className="grid gap-6 p-8 xl:grid-cols-[1.3fr_1fr]">

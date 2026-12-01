@@ -1,4 +1,7 @@
-# SenecAI Governance Hub — AI Act (rebuild)
+# Actum by SenecAI — AI Act (rebuild)
+
+The product was called the Governance Hub until 1 Dec 2026; the repository and some code
+still use that name.
 
 The Governance Hub, rebuilt from the spec in `../docs/spec/`. EU AI Act only for now.
 It replaced the earlier prototype on 12 Oct 2026.

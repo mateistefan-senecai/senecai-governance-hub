@@ -106,7 +106,7 @@ export default async function TeamPage() {
                           {MEMBER_ROLE_LABEL[inv.role]}
                           {inv.client ? ` · ${inv.client.name}` : ""} · invited by {inv.invitedByName} on {formatDate(inv.createdAt)} ·{" "}
                           {inv.expiresAt < new Date() ? "link expired" : `valid until ${formatDate(inv.expiresAt)}`}
-                          {inv.emailStatus === "sent" ? " · emailed" : " · not emailed"}
+                          {inv.emailStatus === "sent" ? " · emailed" : ` · not emailed${inv.emailStatus ? ` (${inv.emailStatus})` : ""}`}
                         </span>
                       </span>
                       <form action={revokeInviteAction.bind(null, inv.id, "/team")}>

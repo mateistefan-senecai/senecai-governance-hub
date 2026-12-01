@@ -5,14 +5,11 @@ item that has become relevant. Remove an item when it is done.
 
 ## Parked by the product owner
 
-- **Email notifications to clients** (parked 24 Nov 2026: "we will deal with the email
-  aspect later on"). The code is in place: confirming or overriding a classification and
-  releasing a document create a `Notification`, shown in the client's Updates panel and
-  emailed after commit. Emails are only sent once a provider is configured in Vercel:
-  `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, `EMAIL_FROM` (verified sending domain), see
-  `web/README.md`. Until then each notification records `skipped: no email provider
-  configured`. To decide: the provider (Resend or another; EU processing and listing it
-  as a subprocessor in the platform's GDPR documentation), the sending address, and
+- **Email notifications to clients**: done (1 Dec 2026). Resend is configured in Vercel
+  (production) with the verified sending domain `hub.senecai.eu`, EU region (Ireland);
+  invitations, password resets and client notifications are emailed from
+  `hub@hub.senecai.eu`. DNS lives in Vercel (records added by Resend's Vercel integration).
+  Still to do: list Resend as a subprocessor in the platform's GDPR documents; decide
   whether SenecAI should also get an email on new demo or consultation requests.
 
 - **Templates** (spec §7: AI use policy, AI literacy record, vendor documentation
@@ -23,6 +20,12 @@ item that has become relevant. Remove an item when it is done.
   placeholders; the Hub fills them from the record without AI first, they go through the
   document review states, and an approved one is attached as evidence to its obligation.
   AI drafting is added once the AI provider is decided.
+
+- **Product name: Actum** (1 Dec 2026): "Actum by SenecAI · Your AI Act compliance
+  workspace". The app, emails and PDFs say Actum. Still to rename: the "Hub" wording in the
+  legal content (`content/ai-act/applicability.json`, e.g. "Not covered by the Hub yet"),
+  in the next content version; the spec documents; the app's address
+  (`senecai-governance-hub.vercel.app`), the Vercel project and the repository, if wanted.
 
 ## Open decisions (spec §12)
 
@@ -37,8 +40,7 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
 
 ## Decided on 26 Nov 2026 (to build)
 
-- **Email provider: Resend.** The product owner is opening the account. Needs a verified
-  sending domain (EU region) and `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM` in Vercel.
+- **Email provider: Resend.** Set up on 1 Dec 2026 (see above).
 - **User invitations.** The org admin invites anyone; a reviewer invites users for the
   clients assigned to them; a company user invites colleagues for their own company only.
   The invitee gets an email link to set a password; until Resend is configured the

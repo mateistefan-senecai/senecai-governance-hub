@@ -21,14 +21,21 @@ export async function sendEmail(msg: { to: string[]; subject: string; text: stri
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({ from, to: msg.to, subject: msg.subject, text: msg.text }),
     });
-    if (!res.ok) return { status: "failed", detail: `HTTP ${res.status}` };
+    if (!res.ok) {
+      // Resend explains a refusal in the body, e.g. "The hub.example.com domain is not verified".
+      const reason = await res
+        .json()
+        .then((b: { message?: string }) => b?.message)
+        .catch(() => undefined);
+      return { status: "failed", detail: `HTTP ${res.status}${reason ? `: ${String(reason).slice(0, 200)}` : ""}` };
+    }
     return { status: "sent" };
   } catch (e) {
     return { status: "failed", detail: e instanceof Error ? e.message : "network error" };
   }
 }
 
-/** Absolute base URL of the Hub, for links in emails. */
+/** Absolute base URL of Actum, for links in emails. */
 export function appUrl(): string {
   const explicit = process.env.APP_URL;
   if (explicit) return explicit.replace(/\/$/, "");

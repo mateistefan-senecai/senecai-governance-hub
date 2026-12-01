@@ -416,7 +416,7 @@ function Cover({ input }: { input: RenderInput }) {
               <Text style={s.strong}>{f.name}</Text>
               {"  ·  "}
               <Text style={s.strong}>{f.applies === "yes" ? "Applies" : f.applies === "likely" ? "Likely applies" : "Does not apply"}</Text>
-              {f.coveredInThisVersion ? "" : "  ·  not covered by the Hub"}
+              {f.coveredInThisVersion ? "" : "  ·  not covered by Actum"}
             </Bullet>
           ))
         )}
@@ -427,7 +427,7 @@ function Cover({ input }: { input: RenderInput }) {
 
       <View style={{ position: "absolute", bottom: -24, left: 0, right: 0, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" }}>
         <Text style={[s.muted, { fontSize: 6.4, width: "78%", lineHeight: 1.5 }]}>
-          A dated snapshot of the record kept in the Governance Hub. It is never edited: when the record changes it is marked outdated and a new version is
+          A dated snapshot of the record kept in Actum. It is never edited: when the record changes it is marked outdated and a new version is
           generated. Classification, obligations and dates come from the versioned legal content above, not from AI. Summaries:{" "}
           {input.narrativeSource === "RULES" ? "filled from the rules and reviewer rationales" : input.narrativeSource}. Input SHA-256{" "}
           {input.inputHash.slice(0, 4)}…{input.inputHash.slice(-4)}.
@@ -779,8 +779,8 @@ function GapSection({ snap, narrative }: { snap: Snapshot; narrative: Narrative 
         <Text style={s.kicker}>Evidence index</Text>
         <Text style={[s.h3, { marginTop: 3 }]}>Evidence expected and on file</Text>
         <Text style={[s.muted, { marginTop: 3, marginBottom: 8 }]}>
-          For each obligation, the evidence the legal content expects and what the company has provided in the Governance Hub, with the
-          reviewer&apos;s rating. The files themselves stay in the Hub.
+          For each obligation, the evidence the legal content expects and what the company has provided in Actum, with the
+          reviewer&apos;s rating. The files themselves stay in Actum.
         </Text>
         <Table
           cols={[
@@ -938,14 +938,14 @@ function DeliverablePdf({ input }: { input: RenderInput }) {
   const pilotBand = input.pilot ? <PilotBand /> : null;
   const footer = (
     <View style={s.foot} fixed>
-      <Text>SenecAI Compliance · Governance Hub</Text>
+      <Text>Actum by SenecAI</Text>
       <Text>{approval}</Text>
       <Text render={({ pageNumber, totalPages }) => `${String(pageNumber).padStart(2, "0")} / ${String(totalPages).padStart(2, "0")}`} />
     </View>
   );
 
   return (
-    <Document title={title} author={snap.organization.brandName ?? snap.organization.name} subject={`EU AI Act · ${def.title}`} creator="SenecAI Compliance · Governance Hub" producer="Governance Hub">
+    <Document title={title} author={snap.organization.brandName ?? snap.organization.name} subject={`EU AI Act · ${def.title}`} creator="Actum by SenecAI" producer="Actum by SenecAI">
       <Page size="A4" style={input.pilot ? [s.cover, { paddingTop: 52 }] : s.cover}>
         {watermark}
         {pilotBand}

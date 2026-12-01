@@ -50,9 +50,9 @@ export async function dispatchNotifications(tx: Tx, organizationId: string) {
         "",
         n.body,
         "",
-        `Open it in the Governance Hub: ${appUrl()}${n.link}`,
+        `Open it in Actum: ${appUrl()}${n.link}`,
         "",
-        "SenecAI Compliance · Governance Hub",
+        "Actum by SenecAI",
       ].join("\n"),
     });
     await tx.notification.update({
