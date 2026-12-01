@@ -228,7 +228,7 @@ Without them each notification records `skipped: no email provider configured`; 
 works regardless.
 
 **Public pages and demo requests.** The landing page lives on the main website at
-https://www.senecai.eu/governance-hub (repo `senecai-first-website`, `governance-hub.html`,
+https://actum.senecai.eu (repo `senecai-first-website`, `governance-hub.html`,
 with the walkthrough video `assets/hub-walkthrough.v1.mp4`). Here, `/` redirects signed-out
 visitors there (`LANDING_URL` in `src/lib/site.ts`) and signed-in ones to `/home`.
 `/request-demo` is the landing page's form and stays in the app, public in `src/proxy.ts`. A visitor has no tenant, so a demo request is stored without one
