@@ -29,7 +29,7 @@ export default async function DemoRequestsPage() {
       <PageHeader
         crumb={`${ctx.orgName} · Inbox`}
         title="Requests"
-        subtitle="Demo requests from the landing page, consultation requests from inside the Hub (regulations it does not cover yet), and feedback sent with the Hub’s feedback button. They hold personal data: delete a request when it is no longer needed, or when the person asks."
+        subtitle="Demo requests from the landing page, consultation requests from inside Actum (regulations it does not cover yet), and feedback sent with Actum’s feedback button. They hold personal data: delete a request when it is no longer needed, or when the person asks."
       />
       <div className="space-y-4 p-8">
         {data.length === 0 ? (

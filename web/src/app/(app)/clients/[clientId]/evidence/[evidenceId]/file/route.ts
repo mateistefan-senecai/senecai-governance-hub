@@ -19,7 +19,7 @@ export async function GET(_req: Request, ctx: RouteContext<"/clients/[clientId]/
   const name = (found.item.fileName ?? "evidence").replace(/["\\\r\n]/g, "_");
   return new Response(Buffer.from(found.bytes), {
     headers: {
-      // Always a download, never rendered in the Hub's origin.
+      // Always a download, never rendered in Actum's origin.
       "Content-Type": "application/octet-stream",
       "Content-Length": String(found.bytes.byteLength),
       "Content-Disposition": `attachment; filename="${name.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(name)}`,

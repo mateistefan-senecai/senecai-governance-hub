@@ -14,14 +14,12 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <div className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-30 flex min-h-16 shrink-0 flex-wrap items-stretch bg-rail">
         <div className="flex w-[var(--spacing-sidebar)] shrink-0 items-center bg-rail px-5">
-          <Link href="/home" aria-label="SenecAI Governance Hub — home" className="flex items-center gap-3 rounded-lg">
+          <Link href="/home" aria-label="Actum by SenecAI — home" className="flex items-center gap-3 rounded-lg">
             <Image src="/images/senecai-mark.png" alt="" width={44} height={46} className="h-11 w-auto" priority />
             <span className="leading-none">
-              <span className="block font-display text-[23px] font-semibold tracking-tight text-rail-text">
-                Senec<span className="text-gold-light">AI</span>
-              </span>
+              <span className="block font-display text-[24px] font-semibold tracking-tight text-rail-text">Actum</span>
               <span className="mt-1 block font-mono text-[10px] font-medium tracking-micro-wide text-rail-muted">
-                GOVERNANCE HUB
+                BY SENEC<span className="text-gold-light">AI</span>
               </span>
             </span>
           </Link>

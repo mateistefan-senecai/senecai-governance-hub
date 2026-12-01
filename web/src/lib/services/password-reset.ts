@@ -49,11 +49,11 @@ export async function requestPasswordReset(email: string, now = new Date()): Pro
     const token = await issue(tx, user.id, "self", now);
     return sendEmail({
       to: [user.email],
-      subject: "Set a new password for the Governance Hub",
+      subject: "Set a new password for Actum",
       text: [
         `Hello ${user.name},`,
         "",
-        `Someone asked to reset the password of your SenecAI Governance Hub account. Set a new one here (the link is valid for ${RESET_MINUTES} minutes and works once):`,
+        `Someone asked to reset the password of your Actum account. Set a new one here (the link is valid for ${RESET_MINUTES} minutes and works once):`,
         resetLink(token),
         "",
         "If it was not you, ignore this email: your password stays as it is.",

@@ -4,7 +4,7 @@ import { MarketingShell, RequestDemoLink } from "./marketing-shell";
 // Public landing page at "/" for signed-out visitors. Copy follows the spec
 // (docs/spec/ai-act-product-specification-v2.md): EU AI Act only, firms and
 // companies as users, deterministic classification, named reviewers. It only
-// claims what the Hub does today; the evidence step is marked as coming.
+// claims what Actum does today; the evidence step is marked as coming.
 
 const STEPS = [
   {
@@ -30,7 +30,7 @@ const STEPS = [
   {
     n: "4",
     title: "Evidence",
-    body: "What would show each obligation is met. Uploading evidence and rating its quality is the next part of the Hub to be built.",
+    body: "What would show each obligation is met. Uploading evidence and rating its quality is the next part of Actum to be built.",
     soon: true,
   },
   {
@@ -123,7 +123,7 @@ export function LandingPage() {
         </p>
 
         <p className="mt-[18px] max-w-[58ch] text-base leading-[1.55] text-[#7C766B]">
-          The Governance Hub is the delivery tool for AI Act engagements, for the lawyers and
+          Actum is the delivery tool for AI Act engagements, for the lawyers and
           consultants who run them and the companies they advise. Nothing reaches a client as
           approved until a named reviewer has signed it off.
         </p>
@@ -157,7 +157,7 @@ export function LandingPage() {
             {/* eslint-disable-next-line @next/next/no-img-element -- static local screenshot */}
             <img
               src="/images/hub-inventory.png"
-              alt="A client's AI inventory in the Governance Hub: each system with its role, risk class, open obligations and status"
+              alt="A client's AI inventory in Actum: each system with its role, risk class, open obligations and status"
               className="block h-auto w-full"
             />
           </div>
@@ -261,7 +261,7 @@ export function LandingPage() {
           <div>
             <div className={EYEBROW}>PRINCIPLES</div>
             <h2 className="mt-3 font-extrabold leading-[1.12] tracking-[-0.025em]" style={{ fontSize: "clamp(24px, 3vw, 32px)" }}>
-              The Hub structures the work. A named professional signs it off.
+              Actum structures the work. A named professional signs it off.
             </h2>
             <p className="mt-3 text-[15px] leading-[1.6] text-[#7C766B]">
               Where the law is concerned, the answers are rules you can check, not text a model
@@ -302,7 +302,7 @@ export function LandingPage() {
           See it on a real engagement
         </h2>
         <p className="mt-3.5 max-w-[48ch] text-base leading-[1.55] text-[#7C766B]">
-          We&rsquo;ll take you through the Hub with a sample client, from the applicability check to a
+          We&rsquo;ll take you through Actum with a sample client, from the applicability check to a
           reviewed roadmap and its PDFs.
         </p>
         <RequestDemoLink className="mt-[26px] px-[30px] py-[17px] text-base shadow-[0_4px_14px_rgba(120,88,16,0.25)]" />

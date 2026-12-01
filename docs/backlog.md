@@ -21,6 +21,12 @@ item that has become relevant. Remove an item when it is done.
   document review states, and an approved one is attached as evidence to its obligation.
   AI drafting is added once the AI provider is decided.
 
+- **Product name: Actum** (1 Dec 2026): "Actum by SenecAI · Your AI Act compliance
+  workspace". The app, emails and PDFs say Actum. Still to rename: the "Hub" wording in the
+  legal content (`content/ai-act/applicability.json`, e.g. "Not covered by the Hub yet"),
+  in the next content version; the spec documents; the app's address
+  (`senecai-governance-hub.vercel.app`), the Vercel project and the repository, if wanted.
+
 ## Open decisions (spec §12)
 
 Left open on purpose (26 Nov 2026: "they don't need to be decided now"):

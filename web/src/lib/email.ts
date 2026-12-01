@@ -35,7 +35,7 @@ export async function sendEmail(msg: { to: string[]; subject: string; text: stri
   }
 }
 
-/** Absolute base URL of the Hub, for links in emails. */
+/** Absolute base URL of Actum, for links in emails. */
 export function appUrl(): string {
   const explicit = process.env.APP_URL;
   if (explicit) return explicit.replace(/\/$/, "");

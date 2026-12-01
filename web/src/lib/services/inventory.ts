@@ -105,7 +105,7 @@ export type Finding = {
   provision: string;
   summary: string;
   coveredInThisVersion: boolean;
-  /** Not covered by the Hub, but SenecAI offers consulting on it: the result offers a consultation request. */
+  /** Not covered by Actum, but SenecAI offers consulting on it: the result offers a consultation request. */
   servicesAvailable?: boolean;
 };
 

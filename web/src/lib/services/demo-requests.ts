@@ -74,7 +74,7 @@ export async function deleteDemoRequest(tx: Tx, actor: Actor, id: string) {
 }
 
 /**
- * A signed-in user asks SenecAI for help with a regulation the Hub does not
+ * A signed-in user asks SenecAI for help with a regulation Actum does not
  * cover. Sent explicitly by the user, with their own contact details and the
  * client's name; it lands in SenecAI's request inbox like a demo request.
  */
@@ -90,5 +90,5 @@ export async function createConsultationRequest(
   });
 }
 
-/** Topic prefix of feedback sent with the Hub's "Send feedback" button; the page it was sent from follows. */
+/** Topic prefix of feedback sent with Actum's "Send feedback" button; the page it was sent from follows. */
 export const FEEDBACK_TOPIC = "Feedback:";

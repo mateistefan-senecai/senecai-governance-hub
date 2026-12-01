@@ -1,4 +1,4 @@
-// SenecAI, as the Hub's vendor, opens a workspace for a law firm and invites
+// SenecAI, as Actum's vendor, opens a workspace for a law firm and invites
 // its first admin. After that the firm is a tenant like any other: SenecAI
 // sees none of its data (spec §2). The only things SenecAI keeps are the
 // record that it created the firm (in SenecAI's own audit log) and, while
