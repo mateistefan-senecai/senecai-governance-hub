@@ -227,9 +227,11 @@ change commits (`notify-dispatch.ts`). Email is sent only when configured:
 Without them each notification records `skipped: no email provider configured`; the panel
 works regardless.
 
-**Public pages and demo requests.** `/` is the landing page
-(`src/components/landing-page.tsx`) and `/request-demo` its form; both are public in
-`src/proxy.ts`. A visitor has no tenant, so a demo request is stored without one
+**Public pages and demo requests.** The landing page lives on the main website at
+https://www.senecai.eu/governance-hub (repo `senecai-first-website`, `governance-hub.html`,
+with the walkthrough video `assets/hub-walkthrough.v1.mp4`). Here, `/` redirects signed-out
+visitors there (`LANDING_URL` in `src/lib/site.ts`) and signed-in ones to `/home`.
+`/request-demo` is the landing page's form and stays in the app, public in `src/proxy.ts`. A visitor has no tenant, so a demo request is stored without one
 (`withPublic` in `src/lib/tenant.ts`) and addressed to the single organisation with
 `Organization.receivesDemoRequests` (SenecAI). Row-level security lets anyone insert a
 new request and only that organisation read, update or delete them (migration
