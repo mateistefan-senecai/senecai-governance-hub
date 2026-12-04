@@ -2355,6 +2355,149 @@
       "rationale": "The system's intended purpose is listed in Annex III, so it is high-risk unless the Art. 6(3) derogation applies."
     },
     {
+      "id": "hr.annexIII.1a",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "1a"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:1a"
+      },
+      "citation": "Annex III, point 1(a)",
+      "rationale": "Biometrics: remote biometric identification.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.1b",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "1b"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:1b"
+      },
+      "citation": "Annex III, point 1(b)",
+      "rationale": "Biometrics: categorisation by sensitive or protected attributes.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.1c",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "1c"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:1c"
+      },
+      "citation": "Annex III, point 1(c)",
+      "rationale": "Biometrics: emotion recognition.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.2",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "2"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:2"
+      },
+      "citation": "Annex III, point 2",
+      "rationale": "Critical infrastructure: safety component in managing digital infrastructure, road traffic, or water, gas, heating or electricity supply.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.3a",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "3a"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:3a"
+      },
+      "citation": "Annex III, point 3(a)",
+      "rationale": "Education: deciding access or admission to education and training.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.3b",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "3b"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:3b"
+      },
+      "citation": "Annex III, point 3(b)",
+      "rationale": "Education: evaluating learning outcomes.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.3c",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "3c"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:3c"
+      },
+      "citation": "Annex III, point 3(c)",
+      "rationale": "Education: assessing the level of education a person will receive or can access.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.3d",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "3d"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:3d"
+      },
+      "citation": "Annex III, point 3(d)",
+      "rationale": "Education: monitoring prohibited behaviour of students during tests.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.4a",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "4a"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:4a"
+      },
+      "citation": "Annex III, point 4(a)",
+      "rationale": "Employment: recruitment or selection — targeted job ads, filtering applications, evaluating candidates.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.4b",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "4b"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:4b"
+      },
+      "citation": "Annex III, point 4(b)",
+      "rationale": "Employment: decisions on working conditions, promotion or termination, task allocation by behaviour or traits, monitoring and evaluating performance.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.5a",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "5a"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:5a"
+      },
+      "citation": "Annex III, point 5(a)",
+      "rationale": "Essential services: public authorities assessing eligibility for public assistance benefits and services.",
+      "silent": true
+    },
+    {
       "id": "hr.annexIII.5b",
       "when": {
         "q": "hr.annexIII",
@@ -2378,6 +2521,71 @@
       },
       "citation": "Annex III, point 5(c)",
       "rationale": "Life and health insurance pricing.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.5d",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "5d"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:5d"
+      },
+      "citation": "Annex III, point 5(d)",
+      "rationale": "Essential services: evaluating and classifying emergency calls, dispatching emergency services, emergency patient triage.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.6",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "6"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:6"
+      },
+      "citation": "Annex III, point 6",
+      "rationale": "Law enforcement.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.7",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "7"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:7"
+      },
+      "citation": "Annex III, point 7",
+      "rationale": "Migration, asylum and border control.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.8a",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "8a"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:8a"
+      },
+      "citation": "Annex III, point 8(a)",
+      "rationale": "Justice: assisting a judicial authority in researching and interpreting facts and law and applying the law.",
+      "silent": true
+    },
+    {
+      "id": "hr.annexIII.8b",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "8b"
+      },
+      "add": {
+        "highRiskBasis": "annexIII:8b"
+      },
+      "citation": "Annex III, point 8(b)",
+      "rationale": "Democratic processes: influencing the outcome of an election or referendum or voting behaviour.",
       "silent": true
     },
     {
