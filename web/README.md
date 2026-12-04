@@ -222,15 +222,16 @@ change commits (`notify-dispatch.ts`). Email is sent only when configured:
 | `EMAIL_PROVIDER` | `resend` |
 | `RESEND_API_KEY` | API key |
 | `EMAIL_FROM` | sender, e.g. `SenecAI Compliance <hub@senecai.eu>` (a verified domain) |
-| `APP_URL` | optional; defaults to the Vercel production URL, for links in emails |
+| `APP_URL` | optional; links in emails default to https://actum.senecai.eu in production and the deployment's own URL in previews |
 
 Without them each notification records `skipped: no email provider configured`; the panel
 works regardless.
 
-**Public pages and demo requests.** The landing page lives on the main website at
-https://actum.senecai.eu (repo `senecai-first-website`, `governance-hub.html`,
-with the walkthrough video `assets/hub-walkthrough.v1.mp4`). Here, `/` redirects signed-out
-visitors there (`LANDING_URL` in `src/lib/site.ts`) and signed-in ones to `/home`.
+**Address, public pages and demo requests.** Actum is at https://actum.senecai.eu. Its landing
+page is maintained in the website repo (`senecai-first-website`, `governance-hub.html`), which
+serves it at `/actum-landing` and `/actum-landing/ro`. Here, `src/proxy.ts` shows it at `/` to
+signed-out visitors (signed-in ones go to `/home`) and at `/ro`, and `next.config.ts` passes the
+page's `/assets/*` through to the website (`SITE_ORIGIN` and `LANDING_SOURCE` in `src/lib/site.ts`).
 `/request-demo` is the landing page's form and stays in the app, public in `src/proxy.ts`. A visitor has no tenant, so a demo request is stored without one
 (`withPublic` in `src/lib/tenant.ts`) and addressed to the single organisation with
 `Organization.receivesDemoRequests` (SenecAI). Row-level security lets anyone insert a
@@ -269,7 +270,7 @@ security policy shows an invitation only to a transaction carrying its token's h
 (`withInviteToken` in `src/lib/tenant.ts`); accepting it then writes the account, the
 membership and, for a reviewer, the client assignment in the invitation's organisation, in
 one transaction. When email is configured (above) the link is emailed; otherwise the
-inviter sees it with a "Copy link" button. Links use `APP_URL` or the Vercel production URL.
+inviter sees it with a "Copy link" button. Links use `APP_URL`, or https://actum.senecai.eu in production.
 
 **Law firm workspaces.** SenecAI's admins open a workspace for a law firm at `/firms`
 (`services/firms.ts`): it creates the organisation and invites its first admin. SenecAI keeps

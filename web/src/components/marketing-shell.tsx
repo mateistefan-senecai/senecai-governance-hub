@@ -11,7 +11,7 @@ const archivo = Archivo({
   variable: "--font-archivo",
 });
 
-// Sections of the landing page, which lives on senecai.eu (see src/lib/site.ts).
+// Sections of the landing page at "/" (see src/lib/site.ts).
 export const NAV_LINKS = [
   { href: `${LANDING_URL}#workflow`, label: "How it works" },
   { href: `${LANDING_URL}#who`, label: "Who it's for" },
@@ -39,9 +39,17 @@ export function MarketingShell({ children, showDemoButton = true }: { children: 
       style={{ fontFamily: "var(--font-archivo), system-ui, sans-serif" }}
     >
       <header className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-x-5 gap-y-3 px-4 py-5 sm:px-10">
-        <a href={LANDING_URL} className={`block rounded ${FOCUS}`}>
-          {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
-          <img src="/images/senecai-logo.png" alt="Actum by SenecAI" className="block h-10 w-auto sm:h-11" />
+        <a href={LANDING_URL} aria-label="Actum by SenecAI, home" className={`block rounded ${FOCUS}`}>
+          <span className="flex items-center gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element -- static brand asset */}
+            <img src="/images/senecai-mark.png" alt="" className="block h-10 w-auto sm:h-11" />
+            <span className="flex flex-col leading-none">
+              <span className="text-[24px] font-bold tracking-[-0.03em] text-[#1C1A17]">
+                Actum <small className="text-[14px] font-medium tracking-normal text-[#8A8378]">by SenecAI</small>
+              </span>
+              <span className="mt-1.5 text-[13px] font-semibold text-[#A67C1A]">Your AI Act Compliance Workspace</span>
+            </span>
+          </span>
         </a>
         <div className="flex flex-wrap items-center gap-x-7 gap-y-3">
           <nav aria-label="Main" className="hidden flex-wrap gap-6 text-sm font-semibold text-[#5E594F] md:flex">

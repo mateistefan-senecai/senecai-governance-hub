@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { SITE_ORIGIN } from "./src/lib/site";
 
 const nextConfig: NextConfig = {
   // The PDF renderer reads its embedded fonts from disk at runtime
@@ -12,6 +13,14 @@ const nextConfig: NextConfig = {
   // Vercel's 4.5 MB request limit.
   experimental: {
     serverActions: { bodySizeLimit: "4.4mb" },
+  },
+  // The landing page at "/" comes from the SenecAI website (src/lib/site.ts); its images,
+  // video and fonts are under /assets there.
+  async rewrites() {
+    return [
+      { source: "/assets/:path*", destination: `${SITE_ORIGIN}/assets/:path*` },
+      { source: "/apple-touch-icon.png", destination: `${SITE_ORIGIN}/apple-touch-icon.png` },
+    ];
   },
   // Old prototype URLs that people may have bookmarked.
   async redirects() {

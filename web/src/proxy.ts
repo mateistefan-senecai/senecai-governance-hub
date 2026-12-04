@@ -1,7 +1,7 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import authConfig from "@/lib/auth.config";
-import { LANDING_URL } from "@/lib/site";
+import { LANDING_SOURCE } from "@/lib/site";
 
 // Uses the edge-safe config only (no Credentials provider, no Prisma
 // import) — Proxy (formerly Middleware, renamed in Next.js 16) runs in
@@ -13,21 +13,26 @@ export default auth((req) => {
   const isLoggedIn = !!req.auth;
   const pathname = req.nextUrl.pathname;
   const isAuthRoute = pathname.startsWith("/login");
-  // "/" sends signed-out visitors to the landing page on senecai.eu (LANDING_URL) and
-  // signed-in visitors to /home, which routes them by role.
+  // "/" shows signed-out visitors the landing page (fetched from the SenecAI website,
+  // see src/lib/site.ts; "/ro" is its Romanian version) and sends signed-in visitors to
+  // /home, which routes them by role.
   // "/request-demo" is the landing page's form, public here. "/invite/<token>" is where an
   // invitation link lands, before the invitee has an account; the password
   // reset pages serve someone who cannot sign in.
   const isPublicRoute =
     pathname === "/" ||
+    pathname === "/ro" ||
     pathname === "/request-demo" ||
     pathname.startsWith("/invite/") ||
     pathname === "/forgot-password" ||
     pathname.startsWith("/reset-password/") ||
     isAuthRoute;
 
+  if (pathname === "/ro") {
+    return NextResponse.rewrite(`${LANDING_SOURCE}/ro`);
+  }
   if (!isLoggedIn && pathname === "/") {
-    return NextResponse.redirect(LANDING_URL);
+    return NextResponse.rewrite(LANDING_SOURCE);
   }
 
   if (!isLoggedIn && !isPublicRoute) {
@@ -45,6 +50,7 @@ export default auth((req) => {
 
 export const config = {
   // "images" excluded too — public/images/* (the logo) must load for signed-out
-  // visitors on /login and /request-demo.
-  matcher: ["/((?!api/auth|_next/static|_next/image|images|favicon.ico).*)"],
+  // visitors on /login and /request-demo; so are the landing page's files ("assets",
+  // "apple-touch-icon.png", passed through in next.config.ts).
+  matcher: ["/((?!api/auth|_next/static|_next/image|images|assets/|apple-touch-icon.png|favicon.ico).*)"],
 };
