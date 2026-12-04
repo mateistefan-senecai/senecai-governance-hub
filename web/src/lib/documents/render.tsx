@@ -270,7 +270,7 @@ function riskNote(c: ClassificationSnap): string | undefined {
     const pointed = c.highRiskBasis.some((b) => b.startsWith("annexIII:"));
     return c.highRiskBasis
       .filter((b) => !(pointed && b === "annexIII"))
-      .map((b) => (b.startsWith("annexIII") ? `Annex III${b.includes(":") ? `, point ${b.split(":")[1]}` : ""}` : b === "annexI:sectionB" ? "Annex I, Section B" : "Annex I"))
+      .map((b) => (b.startsWith("annexIII") ? `Annex III${b.includes(":") ? `, point ${b.split(":")[1].replace(/^(\d)([a-z])$/, "$1($2)")}` : ""}` : b === "annexI:sectionB" ? "Annex I, Section B" : "Annex I"))
       .filter((x, i, a) => a.indexOf(x) === i)
       .join(" · ");
   }

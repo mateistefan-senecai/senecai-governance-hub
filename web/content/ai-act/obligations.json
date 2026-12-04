@@ -817,13 +817,49 @@
           "is": true
         },
         {
-          "out": "highRiskBasis",
-          "hasPrefix": "annexIII"
+          "any": [
+            {
+              "out": "highRiskBasis",
+              "hasAny": [
+                "annexIII:1a",
+                "annexIII:1b",
+                "annexIII:1c",
+                "annexIII:3a",
+                "annexIII:3b",
+                "annexIII:3c",
+                "annexIII:3d",
+                "annexIII:4a",
+                "annexIII:4b",
+                "annexIII:5a",
+                "annexIII:5b",
+                "annexIII:5c",
+                "annexIII:5d",
+                "annexIII:6",
+                "annexIII:7",
+                "annexIII:8a",
+                "annexIII:8b"
+              ]
+            },
+            {
+              "all": [
+                {
+                  "out": "highRiskBasis",
+                  "has": "annexIII"
+                },
+                {
+                  "not": {
+                    "out": "highRiskBasis",
+                    "has": "annexIII:2"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     },
     "appliesFrom": "highRiskAnnexIII",
-    "appliesBecause": "The company deploys an Annex III high-risk system whose output feeds decisions about people.",
+    "appliesBecause": "The company deploys an Annex III high-risk system, other than critical infrastructure (point 2), whose output feeds decisions about people.",
     "action": {
       "title": "Set up a procedure to answer requests for an explanation",
       "type": "LEGAL",
