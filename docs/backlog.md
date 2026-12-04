@@ -24,8 +24,10 @@ item that has become relevant. Remove an item when it is done.
 - **Product name: Actum** (1 Dec 2026): "Actum by SenecAI · Your AI Act compliance
   workspace". The app, emails and PDFs say Actum. Still to rename: the "Hub" wording in the
   legal content (`content/ai-act/applicability.json`, e.g. "Not covered by the Hub yet"),
-  in the next content version; the spec documents; the app's address
-  (`senecai-governance-hub.vercel.app`), the Vercel project and the repository, if wanted.
+  in the next content version; the spec documents; the Vercel project and the repository, if
+  wanted. The app moved to https://actum.senecai.eu on 4 Dec 2026 (landing page at `/`, the
+  platform behind it); the old `senecai-governance-hub.vercel.app` address is to redirect there
+  once the domain is on the platform project.
 
 ## Open decisions (spec §12)
 

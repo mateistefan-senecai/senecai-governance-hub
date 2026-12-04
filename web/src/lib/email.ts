@@ -6,6 +6,8 @@
 // Resend's API is called over HTTPS with fetch (no SDK). Another provider can
 // be added here behind the same `sendEmail` signature.
 
+import { APP_ORIGIN } from "@/lib/site";
+
 export type EmailResult = { status: "sent" | "skipped" | "failed"; detail?: string };
 
 export async function sendEmail(msg: { to: string[]; subject: string; text: string }): Promise<EmailResult> {
@@ -39,6 +41,7 @@ export async function sendEmail(msg: { to: string[]; subject: string; text: stri
 export function appUrl(): string {
   const explicit = process.env.APP_URL;
   if (explicit) return explicit.replace(/\/$/, "");
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+  if (process.env.VERCEL_ENV === "production") return APP_ORIGIN;
+  const vercel = process.env.VERCEL_URL;
   return vercel ? `https://${vercel}` : "http://localhost:3000";
 }
