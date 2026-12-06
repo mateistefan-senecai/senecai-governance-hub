@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AuthShell } from "@/components/auth-shell";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -31,7 +32,7 @@ function LoginForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4 rounded-xl border border-hairline bg-surface p-6 shadow-sm">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label htmlFor="email" className="block font-narrow text-[10.5px] font-semibold uppercase tracking-micro-wide text-label">
           Email
@@ -67,7 +68,7 @@ function LoginForm() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-lg bg-gold px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm hover:bg-gold-hover disabled:opacity-50"
+        className="w-full rounded-lg bg-[#c9a227] px-4 py-2.5 text-[14px] font-semibold text-[#17160f] shadow-[0_8px_20px_-10px_rgba(138,106,31,0.7)] transition-colors hover:bg-[#d5aa4b] disabled:opacity-50"
       >
         {loading ? "Signing in…" : "Sign in"}
       </button>
@@ -82,16 +83,21 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="flex min-h-screen flex-1 flex-col items-center justify-center px-4">
-      <div className="mb-8 text-center">
-        <h1 className="text-[30px] font-semibold tracking-tight text-ink">Actum</h1>
-        <p className="mt-0.5 font-narrow text-[11px] font-semibold uppercase tracking-micro-wide text-gold-hover">by SenecAI</p>
-        <p className="mt-2 text-[13.5px] text-muted">Your AI Act Compliance Workspace</p>
-        <p className="mt-1 text-[13.5px] text-muted">Sign in to continue.</p>
-      </div>
+    <AuthShell
+      title="Sign in"
+      subtitle="Welcome back. Use the email your workspace invited."
+      footer={
+        <>
+          New to Actum?{" "}
+          <Link href="/request-demo" className="font-semibold text-[#8a6a1f] underline-offset-2 hover:underline">
+            Request a demo
+          </Link>
+        </>
+      }
+    >
       <Suspense>
         <LoginForm />
       </Suspense>
-    </div>
+    </AuthShell>
   );
 }
