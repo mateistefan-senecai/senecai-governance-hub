@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AuthShell } from "@/components/auth-shell";
 import { useActionState } from "react";
 import { forgotPasswordAction, type ForgotState } from "@/lib/actions/password-reset";
 
@@ -8,12 +9,7 @@ import { forgotPasswordAction, type ForgotState } from "@/lib/actions/password-r
 export default function ForgotPasswordPage() {
   const [state, action, pending] = useActionState<ForgotState, FormData>(forgotPasswordAction, { sent: false });
   return (
-    <div className="flex min-h-screen flex-1 flex-col items-center justify-center px-4">
-      <div className="mb-8 text-center">
-        <p className="font-narrow text-[11px] font-semibold uppercase tracking-micro-wide text-gold-hover">SenecAI · EU AI Act</p>
-        <h1 className="mt-1 text-[26px] font-semibold tracking-tight text-ink">Forgot your password?</h1>
-      </div>
-      <div className="w-full max-w-sm rounded-xl border border-hairline bg-surface p-6 shadow-sm">
+    <AuthShell title="Forgot your password?" footer={<Link href="/login" className="font-semibold text-[#8a6a1f] underline-offset-2 hover:underline">← Back to sign in</Link>}>
         {state.sent ? (
           <div role="status" className="space-y-3 text-[14px] text-ink">
             <p>If an account exists for that email, we have sent it a link to set a new password. The link is valid for 60 minutes.</p>
@@ -39,16 +35,12 @@ export default function ForgotPasswordPage() {
             </div>
             <button
               disabled={pending}
-              className="w-full rounded-lg bg-gold px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm hover:bg-gold-hover disabled:opacity-50"
+              className="w-full rounded-lg bg-[#c9a227] px-4 py-2.5 text-[14px] font-semibold text-[#17160f] shadow-[0_8px_20px_-10px_rgba(138,106,31,0.7)] transition-colors hover:bg-[#d5aa4b] disabled:opacity-50"
             >
               {pending ? "Sending…" : "Send me a link"}
             </button>
           </form>
         )}
-      </div>
-      <Link href="/login" className="mt-5 text-[13px] text-muted underline-offset-2 hover:underline">
-        ← Back to sign in
-      </Link>
-    </div>
+    </AuthShell>
   );
 }

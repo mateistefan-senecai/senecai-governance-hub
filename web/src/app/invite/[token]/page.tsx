@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AuthShell } from "@/components/auth-shell";
 import { viewInvitation } from "@/lib/services/invitations";
 import { AcceptForm } from "./accept-form";
 
@@ -20,13 +21,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
   const inv = await viewInvitation(token);
 
   return (
-    <div className="flex min-h-screen flex-1 flex-col items-center justify-center px-4 py-10">
-      <div className="mb-8 text-center">
-        <h1 className="text-[30px] font-semibold tracking-tight text-ink">Actum</h1>
-        <p className="mt-0.5 font-narrow text-[11px] font-semibold uppercase tracking-micro-wide text-gold-hover">by SenecAI</p>
-        <p className="mt-2 text-[13.5px] text-muted">Your AI Act Compliance Workspace</p>
-      </div>
-      <div className="w-full max-w-sm rounded-xl border border-hairline bg-surface p-6 shadow-sm">
+    <AuthShell title="Join Actum">
         {!inv ? (
           <Problem text="This invitation link is not valid. Check that you copied all of it, or ask for a new one." />
         ) : inv.problem ? (
@@ -47,8 +42,7 @@ export default async function InvitePage({ params }: PageProps<"/invite/[token]"
             <AcceptForm token={token} hasAccount={inv.hasAccount} defaultName={inv.name} />
           </>
         )}
-      </div>
-    </div>
+    </AuthShell>
   );
 }
 
@@ -57,7 +51,7 @@ function Problem({ text, signIn }: { text: string; signIn?: boolean }) {
     <div className="space-y-4 text-[14px] text-ink">
       <p>{text}</p>
       {signIn && (
-        <Link href="/login" className="inline-block rounded-lg bg-gold px-4 py-2 text-[13px] font-semibold text-white hover:bg-gold-hover">
+        <Link href="/login" className="inline-block rounded-lg bg-[#c9a227] px-4 py-2 text-[13.5px] font-semibold text-[#17160f] transition-colors hover:bg-[#d5aa4b]">
           Sign in
         </Link>
       )}

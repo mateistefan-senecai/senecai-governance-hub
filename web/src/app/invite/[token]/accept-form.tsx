@@ -42,7 +42,7 @@ export function AcceptForm({ token, hasAccount, defaultName }: { token: string; 
       )}
       <button
         disabled={pending}
-        className="w-full rounded-lg bg-gold px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm hover:bg-gold-hover disabled:opacity-50"
+        className="w-full rounded-lg bg-[#c9a227] px-4 py-2.5 text-[14px] font-semibold text-[#17160f] shadow-[0_8px_20px_-10px_rgba(138,106,31,0.7)] transition-colors hover:bg-[#d5aa4b] disabled:opacity-50"
       >
         {pending ? "One moment…" : hasAccount ? "Join and sign in" : "Create my account"}
       </button>
