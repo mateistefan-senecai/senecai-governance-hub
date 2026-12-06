@@ -17,17 +17,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           <Link href="/home" aria-label="Actum by SenecAI — home" className="flex items-center gap-3 rounded-lg">
             <Image src="/images/senecai-mark.png" alt="" width={44} height={46} className="h-11 w-auto" priority />
             <span className="leading-none">
-              <span className="block font-display text-[24px] font-semibold tracking-tight text-rail-text">Actum</span>
-              <span className="mt-1 block font-mono text-[10px] font-medium tracking-micro-wide text-rail-muted">
-                BY SENEC<span className="text-gold-light">AI</span>
+              <span className="block font-display text-[26px] font-bold tracking-[-0.03em] text-[#faf3e3]">
+                Actum <span className="font-sans text-[12.5px] font-medium tracking-normal text-[#faf3e3]/60">by SenecAI</span>
               </span>
             </span>
           </Link>
         </div>
 
         <div className="flex flex-1 flex-wrap items-center justify-end gap-5 border-l border-rail-line px-8 py-2">
-          <span className="mr-auto rounded-full border border-gold-light/40 bg-gold-light/10 px-2.5 py-1 font-mono text-[10.5px] font-medium text-gold-light">
-            EU AI ACT
+          <span className="mr-auto hidden font-display text-[16px] font-medium tracking-[-0.01em] text-[#d5aa4b] xl:inline">
+            The EU AI Act Compliance Workspace
           </span>
           {ctx.memberships.length > 1 ? (
             <form action={switchOrganization} className="flex items-center gap-2">
