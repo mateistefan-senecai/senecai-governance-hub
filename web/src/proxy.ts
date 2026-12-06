@@ -1,7 +1,11 @@
 import NextAuth from "next-auth";
 import { NextResponse } from "next/server";
 import authConfig from "@/lib/auth.config";
-import { LANDING_SOURCE } from "@/lib/site";
+import { APP_ORIGIN, LANDING_SOURCE } from "@/lib/site";
+
+// The old production address; everything there moves to actum.senecai.eu. Preview
+// deployments have their own *.vercel.app hosts and are not redirected.
+const OLD_HOST = "senecai-governance-hub.vercel.app";
 
 // Uses the edge-safe config only (no Credentials provider, no Prisma
 // import) — Proxy (formerly Middleware, renamed in Next.js 16) runs in
@@ -10,6 +14,9 @@ import { LANDING_SOURCE } from "@/lib/site";
 const { auth } = NextAuth(authConfig);
 
 export default auth((req) => {
+  if (req.headers.get("host") === OLD_HOST) {
+    return NextResponse.redirect(new URL(req.nextUrl.pathname + req.nextUrl.search, APP_ORIGIN), 308);
+  }
   const isLoggedIn = !!req.auth;
   const pathname = req.nextUrl.pathname;
   const isAuthRoute = pathname.startsWith("/login");
@@ -49,6 +56,8 @@ export default auth((req) => {
 });
 
 export const config = {
+  // Note: paths excluded here (api/auth, static files) are not redirected from OLD_HOST;
+  // they only serve pages that already run on the new address.
   // "images" excluded too — public/images/* (the logo) must load for signed-out
   // visitors on /login and /request-demo; so are the landing page's files ("assets",
   // "apple-touch-icon.png", passed through in next.config.ts).
