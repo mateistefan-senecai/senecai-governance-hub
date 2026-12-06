@@ -108,6 +108,20 @@ test("Art. 26(7) applies when a high-risk system affects the company's own emplo
   assert.ok(r.obligations.includes("art26_7.workers"));
 });
 
+test("Art. 86: the right to explanation applies to Annex III systems except critical infrastructure (point 2)", () => {
+  const base = { origin: "bought", use: "internal", affected: ["public"], does: ["scores", "decides"] };
+  const answers = { ...BOUGHT_AS_IS, "role.publicBody": false, "hr.profiling": true, "p.scoringUse": false };
+  const grid = classify({ ...base, areas: ["infrastructure"] }, { ...answers, "hr.annexIII": ["2"] });
+  assert.equal(grid.outputs.riskClass, "HIGH_RISK");
+  assert.ok((grid.outputs.highRiskBasis as string[]).includes("annexIII:2"), "the point is kept");
+  assert.ok(!grid.obligations.includes("art86.explanation"));
+  const both = classify({ ...base, areas: ["infrastructure", "employment"] }, { ...answers, "hr.annexIII": ["2", "4b"] });
+  assert.ok(both.obligations.includes("art86.explanation"), "another point brings Art. 86 back");
+  const cv = classify({ ...base, areas: ["employment"] }, { ...answers, "hr.annexIII": ["4a"] });
+  assert.ok((cv.outputs.highRiskBasis as string[]).includes("annexIII:4a"));
+  assert.ok(cv.obligations.includes("art86.explanation"));
+});
+
 test("public body deploying an Annex III system must do a FRIA and register the use", () => {
   const r = classify(
     { origin: "bought", use: "internal", areas: ["publicServices"], does: ["decides"] },

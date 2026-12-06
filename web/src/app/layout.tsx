@@ -22,7 +22,7 @@ const mono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Actum by SenecAI · Your AI Act compliance workspace",
+  title: "Actum by SenecAI · Your AI Act Compliance Workspace",
   description: "EU AI Act compliance, from the applicability check to a reviewed roadmap, for law firms, consultancies and the companies they advise.",
 };
 
