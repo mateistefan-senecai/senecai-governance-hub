@@ -86,7 +86,7 @@ export default function LoginPage() {
       <div className="mb-8 text-center">
         <h1 className="text-[30px] font-semibold tracking-tight text-ink">Actum</h1>
         <p className="mt-0.5 font-narrow text-[11px] font-semibold uppercase tracking-micro-wide text-gold-hover">by SenecAI</p>
-        <p className="mt-2 text-[13.5px] text-muted">Your AI Act compliance workspace</p>
+        <p className="mt-2 text-[13.5px] text-muted">Your AI Act Compliance Workspace</p>
         <p className="mt-1 text-[13.5px] text-muted">Sign in to continue.</p>
       </div>
       <Suspense>
