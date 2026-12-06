@@ -1,0 +1,637 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Actum · motion spot</title>
+<!--
+  "Actum in motion": a 28-second spot with no screenshots. The Actum interface is redrawn
+  here in HTML and animated frame by frame. window.render(t) draws the frame at time t
+  (seconds), so record-motion.cjs can capture it at an exact frame rate.
+  ?lang=en|ro picks the captions; the interface itself stays in English, as in the app.
+-->
+<style>
+  @font-face { font-family: "SG"; font-weight: 300 700; src: url(fonts/space-grotesk-latin.v1.woff2) format("woff2"); }
+  @font-face { font-family: "SG"; font-weight: 300 700; src: url(fonts/space-grotesk-latin-ext.v1.woff2) format("woff2"); unicode-range: U+0100-024F, U+0218-021B; }
+  @font-face { font-family: "IN"; font-weight: 100 900; src: url(fonts/inter-latin.v1.woff2) format("woff2"); }
+  @font-face { font-family: "IN"; font-weight: 100 900; src: url(fonts/inter-latin-ext.v1.woff2) format("woff2"); unicode-range: U+0100-024F, U+0218-021B; }
+  @font-face { font-family: "MO"; font-weight: 400; src: url(fonts/JetBrainsMono-Regular.ttf); }
+  @font-face { font-family: "MO"; font-weight: 500; src: url(fonts/JetBrainsMono-Medium.ttf); }
+  :root {
+    --night: #14130d; --night2: #1d1b14; --gold: #d5aa4b; --cream: #faf3e3; --muted: rgba(250,243,227,.62);
+    --paper: #fdfbf7; --ink: #1c1812; --ink2: #6f675a; --line: #ebe4d6; --brown: #8a5a33; --beige: #f3e9dc;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; color: var(--cream); font-family: "IN", sans-serif; }
+  .abs { position: absolute; }
+  .bg { position: absolute; inset: -200px; background:
+      radial-gradient(ellipse 45% 40% at var(--gx, 70%) var(--gy, 35%), rgba(213,170,75,.20), transparent 70%),
+      radial-gradient(ellipse 40% 45% at 15% 85%, rgba(201,162,39,.09), transparent 70%); }
+  .grid { position: absolute; inset: -80px; background-image: linear-gradient(rgba(213,170,75,.055) 1px, transparent 1px), linear-gradient(90deg, rgba(213,170,75,.055) 1px, transparent 1px); background-size: 80px 80px; -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 45%, #000 20%, transparent 80%); }
+  .scene { position: absolute; inset: 0; opacity: 0; transform-origin: 50% 55%; }
+
+  /* Captions */
+  .cap { position: absolute; left: 140px; right: 140px; top: 70px; text-align: center; font-family: "SG", sans-serif; font-weight: 700; font-size: 66px; letter-spacing: -.035em; line-height: 1.06; }
+  .w { display: inline-block; opacity: 0; margin: 0 .12em; }
+  .w.g { color: var(--gold); }
+  .big { position: absolute; left: 120px; right: 120px; text-align: center; font-family: "SG", sans-serif; font-weight: 700; font-size: inherit; letter-spacing: -.045em; line-height: 1.04; }
+
+  /* Interface pieces */
+  .card { position: absolute; background: var(--paper); color: var(--ink); border-radius: 18px; overflow: hidden;
+          box-shadow: 0 0 0 1px rgba(213,170,75,.35), 0 40px 120px rgba(0,0,0,.55), 0 0 100px rgba(213,170,75,.10); }
+  .k { font: 500 17px/1 "MO", monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--brown); }
+  .kd { font: 500 17px/1 "MO", monospace; letter-spacing: .16em; text-transform: uppercase; color: var(--ink2); }
+  .pill { display: inline-flex; align-items: center; justify-content: center; height: 38px; padding: 0 16px; border-radius: 19px; font: 500 17px/1 "MO", monospace; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; }
+  .p-high { background: var(--brown); color: #fbf3e7; }
+  .p-gap { background: var(--brown); color: #fbf3e7; }
+  .p-part { background: var(--beige); color: var(--brown); }
+  .p-ok { border: 2px solid var(--ink); color: var(--ink); }
+  .p-na { border: 2px solid #cfc6b6; color: #8d8473; }
+  .p-dash { border: 2px dashed #cfc6b6; color: #9b927f; }
+  .art { font: 500 22px/1 "MO", monospace; color: var(--brown); }
+  .chip-art { display: inline-block; font: 400 18px/1 "MO", monospace; color: var(--ink2); background: #f1ece2; border-radius: 6px; padding: 7px 10px; white-space: nowrap; }
+
+  /* Scene 0 chips */
+  .chip { position: absolute; height: 72px; border-radius: 36px; display: flex; align-items: center; gap: 16px; padding: 0 30px 0 22px; white-space: nowrap;
+          background: rgba(250,243,227,.07); border: 1.5px solid rgba(213,170,75,.45); color: var(--cream); font: 600 26px/1 "IN", sans-serif; letter-spacing: -.01em;
+          box-shadow: 0 20px 60px rgba(0,0,0,.35); }
+  .chip i { width: 14px; height: 14px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 18px var(--gold); }
+  .chip.ghost { opacity: .5; }
+
+  /* Inventory */
+  .thead { position: absolute; left: 0; right: 0; top: 0; height: 64px; background: var(--night); color: #e9dfc9; display: flex; align-items: center; font: 500 16px/1 "MO", monospace; letter-spacing: .16em; }
+  .row { position: absolute; left: 0; right: 0; height: 92px; display: flex; align-items: center; border-top: 1px solid var(--line); background: var(--paper); }
+  .c { padding-left: 30px; }
+  .nm { font: 700 25px/1.15 "IN", sans-serif; color: var(--ink); letter-spacing: -.01em; }
+  .ds { font: 400 18px/1.2 "IN", sans-serif; color: var(--ink2); margin-top: 6px; }
+  .tx { font: 400 22px/1.2 "IN", sans-serif; color: var(--ink); }
+  .stat { position: absolute; text-align: left; }
+  .stat .kd { color: rgba(250,243,227,.55); }
+  .stat b { display: block; font: 700 64px/1 "SG", sans-serif; color: var(--cream); margin-top: 14px; letter-spacing: -.03em; }
+  .cursor { position: absolute; width: 44px; height: 44px; left: 0; top: 0; }
+  .ripple { position: absolute; width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--gold); }
+
+  /* Classification */
+  .rule { position: absolute; left: 44px; right: 44px; height: 74px; display: flex; align-items: center; gap: 20px; }
+  .rule .tick { flex: none; width: 40px; height: 40px; }
+  .rule .rt { font: 400 24px/1.25 "IN", sans-serif; color: var(--ink); white-space: nowrap; }
+  .rule .ra { display: flex; gap: 10px; margin-left: auto; }
+  .ring { position: absolute; border-radius: 50%; border: 4px solid var(--gold); }
+  .note { position: absolute; display: flex; align-items: center; gap: 14px; font: 500 22px/1.2 "IN", sans-serif; color: var(--cream); padding: 16px 24px; border-radius: 14px; background: rgba(250,243,227,.06); border: 1px solid rgba(213,170,75,.35); white-space: nowrap; }
+  .note i { width: 12px; height: 12px; border-radius: 50%; background: var(--gold); flex: none; }
+
+  /* Obligations */
+  .orow { position: absolute; left: 0; right: 0; height: 84px; display: flex; align-items: center; border-top: 1px solid var(--line); }
+  .ogrp { position: absolute; left: 0; right: 0; height: 52px; display: flex; align-items: center; padding-left: 34px; background: #f5f1e9; border-top: 1px solid var(--line); }
+  .date { display: inline-flex; align-items: center; gap: 8px; font: 400 18px/1 "IN", sans-serif; color: var(--ink2); margin-top: 7px; }
+  .date b { font-weight: 600; color: var(--brown); }
+
+  /* Evidence */
+  .file { position: absolute; height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 16px 0 10px; border-radius: 10px; background: #fff; color: var(--ink); font: 500 18px/1 "IN", sans-serif; white-space: nowrap;
+          box-shadow: 0 0 0 1px var(--line), 0 14px 30px rgba(0,0,0,.25); }
+  .file s { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 34px; border-radius: 5px; background: var(--brown); color: #fff; font: 600 11px/1 "MO", monospace; }
+  .flip { position: absolute; right: 30px; top: 27px; width: 190px; height: 38px; perspective: 600px; }
+  .flip .pill { position: absolute; right: 0; top: 0; backface-visibility: hidden; }
+
+  /* Roadmap */
+  .tick-m { position: absolute; top: 0; width: 2px; height: 22px; background: rgba(250,243,227,.35); }
+  .mlab { position: absolute; top: 34px; white-space: nowrap; font: 500 18px/1 "MO", monospace; letter-spacing: .12em; color: rgba(250,243,227,.6); transform: translateX(-50%); }
+  .act { position: absolute; width: 400px; background: var(--paper); color: var(--ink); border-radius: 16px; padding: 24px 26px; box-shadow: 0 0 0 1px rgba(213,170,75,.35), 0 30px 80px rgba(0,0,0,.5); }
+  .act h4 { margin: 10px 0 18px; font: 700 26px/1.15 "IN", sans-serif; letter-spacing: -.015em; }
+  .who { display: flex; align-items: center; gap: 12px; font: 500 19px/1 "IN", sans-serif; color: var(--ink2); }
+  .av { width: 40px; height: 40px; border-radius: 50%; background: #e7c9a3; color: var(--ink); display: flex; align-items: center; justify-content: center; font: 700 15px/1 "IN", sans-serif; }
+  .due { margin-left: auto; font: 500 16px/1 "MO", monospace; color: var(--brown); background: var(--beige); padding: 8px 10px; border-radius: 8px; letter-spacing: .04em; }
+  .stem { position: absolute; width: 2px; background: rgba(213,170,75,.7); }
+  .dot { position: absolute; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 6px rgba(213,170,75,.2); }
+
+  /* Review */
+  .page { position: absolute; width: 520px; height: 736px; background: #fffdf9; border-radius: 6px; color: var(--ink); overflow: hidden;
+          box-shadow: 0 0 0 1px rgba(213,170,75,.3), 0 40px 120px rgba(0,0,0,.6); }
+  .bar { position: absolute; height: 12px; border-radius: 6px; background: #ece5d8; }
+  .node { position: absolute; left: 0; display: flex; align-items: center; gap: 22px; font: 600 28px/1 "IN", sans-serif; color: rgba(250,243,227,.4); white-space: nowrap; }
+  .node i { width: 34px; height: 34px; border-radius: 50%; border: 3px solid rgba(250,243,227,.3); background: var(--night); flex: none; }
+  .log { position: absolute; left: 0; width: 420px; padding: 18px 22px; border-radius: 12px; background: rgba(250,243,227,.06); border: 1px solid rgba(213,170,75,.25); }
+  .log b { display: block; font: 600 22px/1.2 "IN", sans-serif; color: var(--cream); }
+  .log span { display: block; margin-top: 6px; font: 400 18px/1.2 "MO", monospace; color: rgba(250,243,227,.55); }
+  .stamp { position: absolute; padding: 14px 22px; border: 4px solid var(--brown); color: var(--brown); font: 700 30px/1 "IN", sans-serif; letter-spacing: .14em; border-radius: 10px; background: rgba(255,253,249,.9); white-space: nowrap; }
+
+  /* End card */
+  .end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .brand { display: flex; align-items: center; gap: 34px; }
+  .brand img { width: 150px; }
+  .brand .n { font-family: "SG", sans-serif; font-weight: 700; font-size: 210px; letter-spacing: -.055em; line-height: .9; }
+  .by { font: 600 30px/1 "IN", sans-serif; letter-spacing: .3em; color: var(--gold); margin-top: 18px; text-transform: uppercase; }
+  .tag { font-family: "SG", sans-serif; font-size: 52px; font-weight: 500; letter-spacing: -.03em; margin-top: 46px; max-width: 1500px; }
+  .cta { display: flex; gap: 26px; align-items: center; margin-top: 58px; }
+  .url { font: 600 36px/1 "IN", sans-serif; color: var(--cream); letter-spacing: -.01em; }
+  .btn { background: var(--gold); color: var(--night); font: 700 32px/1 "IN", sans-serif; padding: 24px 38px; border-radius: 14px; }
+</style>
+</head>
+<body>
+<div id="stage"><div class="bg" id="bg"></div><div class="grid" id="grid"></div></div>
+<script>
+(function () {
+  const LANG = new URLSearchParams(location.search).get("lang") === "ro" ? "ro" : "en";
+
+  // Words the viewer reads outside the interface. *phrase* is gold.
+  const T = {
+    en: {
+      hook1: "Your company already uses AI.",
+      hook2: "Can you *prove* it complies?",
+      inv: "Every AI system. *One register.*",
+      cls: "Classified by the law. *Article by article.*",
+      det: "Rules from versioned legal content. AI does not decide.",
+      obl: "Every obligation, *with its date.*",
+      oblN: "obligations",
+      oblSub: "for one high-risk system",
+      evi: "Every proof on file. *Every gap found.*",
+      ready: "Readiness",
+      legend: ["Compliant", "Partial", "Gaps"],
+      road: "A roadmap with owners *and deadlines.*",
+      flag: "2 Dec 2027 · high-risk rules apply",
+      rev: "Signed off by a *named* professional.",
+      rev2: "Five reports, *ready for an auditor.*",
+      tag: "Your AI Act compliance workspace",
+      btn: "Request a demo →",
+    },
+    ro: {
+      hook1: "Compania dumneavoastră folosește deja IA.",
+      hook2: "Puteți *dovedi* că e conformă?",
+      inv: "Fiecare sistem de IA. *Un singur registru.*",
+      cls: "Clasificat după lege. *Articol cu articol.*",
+      det: "Reguli din conținut juridic versionat. IA nu decide.",
+      obl: "Fiecare obligație, *cu data ei.*",
+      oblN: "obligații",
+      oblSub: "pentru un singur sistem cu risc ridicat",
+      evi: "Fiecare dovadă, la dosar. *Fiecare lacună, găsită.*",
+      ready: "Pregătire",
+      legend: ["Conforme", "Parțial", "Lacune"],
+      road: "O foaie de parcurs cu responsabili *și termene.*",
+      flag: "2 dec. 2027 · se aplică regulile pentru risc ridicat",
+      rev: "Validat de un specialist, *cu nume și semnătură.*",
+      rev2: "Cinci rapoarte, *gata pentru un auditor.*",
+      tag: "Spațiul dumneavoastră de lucru pentru conformitatea cu AI Act",
+      btn: "Solicitați un demo →",
+    },
+  }[LANG];
+
+  const stage = document.getElementById("stage");
+  const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
+  const seg = (t, a, b) => clamp((t - a) / (b - a));
+  const eo = (x) => 1 - Math.pow(1 - clamp(x), 3);
+  const eio = (x) => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const back = (x) => { x = clamp(x); const c = 1.9; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const el = (tag, cls, parent, html, style) => {
+    const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html;
+    if (style) Object.assign(e.style, style); (parent || stage).appendChild(e); return e;
+  };
+  const px = (n) => n + "px";
+  const setT = (e, s) => { e.style.transform = s; };
+  const op = (e, a) => { e.style.opacity = a; };
+
+  // A caption: words rise in one after another.
+  const caption = (parent, text, cls = "cap", style) => {
+    const d = el("div", cls, parent, null, style); let gold = false;
+    const ws = text.split(" ").map((w) => {
+      let txt = w, g = gold;
+      if (txt.startsWith("*")) { g = true; txt = txt.slice(1); }
+      let close = false; if (txt.endsWith("*")) { close = true; txt = txt.slice(0, -1); }
+      gold = g && !close;
+      return el("span", "w" + (g ? " g" : ""), d, txt.replace(/</g, "&lt;"));
+    });
+    return { d, ws };
+  };
+  const reveal = (cap, u, step = 0.05, dur = 0.42) => cap.ws.forEach((w, i) => {
+    const k = eo((u - i * step) / dur); op(w, k); setT(w, `translateY(${(1 - k) * 36}px)`); w.style.filter = `blur(${(1 - k) * 8}px)`;
+  });
+
+  const TICK = '<svg viewBox="0 0 40 40" width="40" height="40"><circle cx="20" cy="20" r="18" fill="none" stroke="#8a5a33" stroke-width="2.5" pathLength="1" stroke-dasharray="1" class="tc"/><path d="M12 20.5l5.5 5.5L28.5 14" fill="none" stroke="#8a5a33" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" class="tp"/></svg>';
+  const drawTick = (svg, k) => {
+    svg.querySelector(".tc").style.strokeDashoffset = 1 - eo(k / 0.6);
+    svg.querySelector(".tp").style.strokeDashoffset = 1 - eo((k - 0.4) / 0.6);
+  };
+
+  // Scenes: [start, end] in seconds; each has a root that fades and carries a slow camera.
+  const scenes = [];
+  const scene = (a, b, opts = {}) => { const root = el("div", "scene"); const s = { a, b, root, ...opts }; scenes.push(s); return s; };
+
+  // The five AI systems of the demo client (NovaBank Retail SRL).
+  const SYS = [
+    { n: "CV Screening Assistant", d: "Pre-ranks external candidates", o: "Laura Petrescu", r: "Deployer" },
+    { n: "Credit Scoring Engine", d: "Scores retail loan applicants", o: "Mihai Georgescu", r: "Provider & Deployer" },
+    { n: "Customer Support Chatbot", d: "Answers account questions", o: "Andreea Stan", r: "Provider & Deployer" },
+    { n: "Fraud Detection Alerts", d: "Flags suspicious card payments", o: "Victor Enache", r: "Provider & Deployer" },
+    { n: "Marketing Copy Generator", d: "Drafts campaign emails", o: "Andreea Stan", r: "Deployer" },
+  ];
+  const GHOST = ["Meeting transcription", "Code assistant", "Demand forecasting", "Document OCR", "Voice bot", "Churn model"];
+
+  // ───────────── Scene 0 · the hook (0 – 3.2) ─────────────
+  const s0 = scene(0, 3.2, { fout: 0.35 });
+  const hookBox = el("div", "abs", s0.root, null, { left: "120px", right: "120px", top: "540px", transform: "translateY(-50%)", fontSize: LANG === "ro" ? "80px" : "96px" });
+  const hook1 = caption(hookBox, T.hook1, "big", { position: "relative", left: 0, right: 0 });
+  const hook2 = caption(hookBox, T.hook2, "big", { position: "relative", left: 0, right: 0, marginTop: "12px" });
+  // Chips live on the stage, above the scenes, so they can fly into the inventory table.
+  const chipLayer = el("div", "abs", stage, null, { inset: 0 });
+  const ghostSpots = [[180, 140], [1460, 120], [120, 520], [1600, 560], [420, 960], [1300, 980]];
+  const realSpots = [[560, 210], [1080, 250], [360, 760], [1120, 800], [760, 900]];
+  const ghosts = GHOST.map((g, i) => ({ e: el("div", "chip ghost", chipLayer, "<i></i>" + g), x: ghostSpots[i][0], y: ghostSpots[i][1], i }));
+  const chips = SYS.map((s, i) => ({ e: el("div", "chip", chipLayer, "<i></i>" + s.n), x: realSpots[i][0], y: realSpots[i][1], i }));
+
+  // ───────────── Scene 1 · inventory (3.2 – 6.8) ─────────────
+  const TB = { x: 300, y: 330, w: 1320 };
+  const s1 = scene(3.2, 6.8, { fin: 0.01, fout: 0.45 });
+  const c1 = caption(s1.root, T.inv);
+  const stats = [["AI systems", 5], ["High-risk", 2], ["Open obligations", 30]].map(([l, v], i) => {
+    const d = el("div", "stat", s1.root, `<div class="kd">${l}</div><b>0</b>`, { left: px(TB.x + i * 300), top: "200px" });
+    return { d, v, b: d.querySelector("b") };
+  });
+  const tbl = el("div", "card", s1.root, null, { left: px(TB.x), top: px(TB.y), width: px(TB.w), height: px(64 + 92 * 5) });
+  const COLS = [["AI system", 440], ["Owner", 250], ["Role", 260], ["Risk class", 370]];
+  const th = el("div", "thead", tbl);
+  COLS.forEach(([l, w]) => el("div", "c", th, l.toUpperCase(), { width: px(w) }));
+  const rows = SYS.map((s, i) => {
+    const r = el("div", "row", tbl, null, { top: px(64 + 92 * i) });
+    const a = el("div", "c", r, `<div class="nm">${s.n}</div><div class="ds">${s.d}</div>`, { width: "440px" });
+    const b = el("div", "c tx", r, s.o, { width: "250px" });
+    const c = el("div", "c tx", r, s.r, { width: "260px" });
+    const d = el("div", "c", r, `<span class="pill p-dash">To classify</span>`, { width: "370px" });
+    return { r, cells: [a, b, c, d] };
+  });
+  const hl = el("div", "abs", tbl, null, { left: "0", right: "0", top: px(64 + 92), height: "92px", border: "3px solid #d5aa4b", borderRadius: "4px", opacity: 0 });
+  const cursor = el("div", "cursor", s1.root, '<svg viewBox="0 0 24 24" width="44" height="44"><path d="M4 2l15 9.5-6.6 1.3 3.9 7.4-2.9 1.5-3.9-7.5L4 18z" fill="#faf3e3" stroke="#14130d" stroke-width="1.4" stroke-linejoin="round"/></svg>');
+  const ripple = el("div", "ripple", s1.root);
+
+  // ───────────── Scene 2 · classification (6.6 – 10.9) ─────────────
+  const s2 = scene(6.6, 10.9, { fin: 0.4, fout: 0.4 });
+  const c2 = caption(s2.root, T.cls);
+  const cc = el("div", "card", s2.root, null, { left: "190px", top: "270px", width: "1080px", height: "640px" });
+  el("div", "k", cc, "AI system · Step 2", { position: "absolute", left: "44px", top: "40px" });
+  el("div", null, cc, "Credit Scoring Engine", { position: "absolute", left: "44px", top: "72px", font: '700 54px/1.1 "SG", sans-serif', letterSpacing: "-.035em" });
+  el("div", null, cc, "Scores retail loan applicants’ creditworthiness and feeds the underwriting decision.", { position: "absolute", left: "44px", top: "142px", font: '400 22px/1.3 "IN", sans-serif', color: "#6f675a" });
+  el("div", null, cc, null, { position: "absolute", left: "44px", right: "44px", top: "200px", height: "1px", background: "#ebe4d6" });
+  el("div", "kd", cc, "Legal reasoning", { position: "absolute", left: "44px", top: "236px" });
+  const RULES = [
+    ["Built by the company, used under its own name", ["Art. 3(3)"]],
+    ["Used under its own authority in its work", ["Art. 3(4)"]],
+    ["Credit scoring is listed in Annex III", ["Annex III 5(b)", "Art. 6(2)"]],
+    ["Profiles natural persons: no exemption", ["Art. 6(3)"]],
+  ];
+  const rules = RULES.map(([txt, arts], i) => {
+    const r = el("div", "rule", cc, null, { top: px(276 + i * 86) });
+    const tk = el("div", "tick", r, TICK);
+    const rt = el("div", "rt", r, txt);
+    const ra = el("div", "ra", r, arts.map((a) => `<span class="chip-art">${a}</span>`).join(""));
+    return { r, tk, rt, ra };
+  });
+  const rp = el("div", "card", s2.root, null, { left: "1310px", top: "270px", width: "420px", height: "640px" });
+  el("div", "kd", rp, "Risk class", { position: "absolute", left: "40px", top: "44px" });
+  const slot = el("div", null, rp, null, { position: "absolute", left: "40px", top: "84px", width: "300px", height: "76px", border: "2px dashed #d8cfbf", borderRadius: "38px" });
+  const ringB = el("div", "ring", rp, null, { left: "190px", top: "122px", width: "0", height: "0" });
+  const badge = el("div", "pill p-high", rp, "High-risk", { position: "absolute", left: "40px", top: "84px", width: "300px", height: "76px", borderRadius: "38px", fontSize: "30px", letterSpacing: ".14em" });
+  el("div", "kd", rp, "Company’s role", { position: "absolute", left: "40px", top: "212px" });
+  const roleTx = el("div", null, rp, "Provider & Deployer", { position: "absolute", left: "40px", top: "248px", font: '600 30px/1.2 "IN", sans-serif', color: "#1c1812", whiteSpace: "nowrap" });
+  el("div", "kd", rp, "Status", { position: "absolute", left: "40px", top: "330px" });
+  const stTx = el("div", null, rp, "Preliminary", { position: "absolute", left: "40px", top: "366px", font: '500 26px/1.2 "IN", sans-serif', color: "#6f675a" });
+  el("div", null, rp, "Legal content<br>2026.11 · versioned", { position: "absolute", left: "40px", bottom: "44px", font: '400 20px/1.35 "MO", monospace', color: "#9b927f" });
+  const det = el("div", "note", s2.root, "<i></i>" + T.det, { left: "190px", top: "950px" });
+
+  // ───────────── Scene 3 · obligations (10.7 – 14.5) ─────────────
+  const s3 = scene(10.7, 14.5, { fin: 0.4, fout: 0.4 });
+  const c3 = caption(s3.root, T.obl);
+  const ol = el("div", "card", s3.root, null, { left: "220px", top: "250px", width: "1060px", height: "770px" });
+  const olIn = el("div", "abs", ol, null, { left: 0, right: 0, top: 0 });
+  const OBL = [
+    ["g", "As provider"],
+    ["Art. 9", "Risk management system"], ["Art. 10", "Data and data governance"], ["Art. 11", "Technical documentation"],
+    ["Art. 12", "Record-keeping (logging)"], ["Art. 13", "Instructions for use"], ["Art. 14", "Human oversight"],
+    ["Art. 15", "Accuracy, robustness, cybersecurity"], ["Art. 17", "Quality management system"], ["Art. 43", "Conformity assessment"],
+    ["Art. 49", "Registration in the EU database"], ["Art. 72", "Post-market monitoring"],
+    ["g", "As deployer"],
+    ["Art. 26(2)", "Assign human oversight"], ["Art. 26(6)", "Keep the logs"], ["Art. 26(11)", "Inform people subject to decisions"],
+    ["Art. 27", "Fundamental rights impact assessment"], ["Art. 86", "Right to explanation"],
+  ];
+  let oy = 0;
+  const orows = OBL.map(([a, n]) => {
+    let e;
+    if (a === "g") { e = el("div", "ogrp", olIn, `<span class="kd">${n}</span>`, { top: px(oy) }); oy += 52; }
+    else {
+      e = el("div", "orow", olIn, `<div class="art" style="width:190px;padding-left:34px">${a}</div><div style="flex:1"><div class="tx" style="font-weight:600">${n}</div><div class="date">Applies from <b>2 Dec 2027</b></div></div><span class="pill p-na" style="margin-right:30px">Not assessed</span>`, { top: px(oy) });
+      oy += 84;
+    }
+    return e;
+  });
+  const olH = oy;
+  const cnt = el("div", "abs", s3.root, null, { left: "1350px", top: "300px", width: "420px" });
+  const cntBadge = el("div", "pill p-high", cnt, "High-risk", { fontSize: "20px", height: "44px", padding: "0 20px" });
+  const cntNum = el("div", null, cnt, "0", { font: '700 260px/0.9 "SG", sans-serif', letterSpacing: "-.06em", color: "#d5aa4b", marginTop: "40px" });
+  el("div", null, cnt, T.oblN, { font: '600 44px/1 "SG", sans-serif', letterSpacing: "-.03em", marginTop: "10px" });
+  el("div", null, cnt, T.oblSub, { font: '400 26px/1.3 "IN", sans-serif', color: "rgba(250,243,227,.62)", marginTop: "18px" });
+  el("div", null, cnt, "Credit Scoring Engine", { font: '500 20px/1 "MO", monospace', color: "rgba(250,243,227,.5)", marginTop: "34px", letterSpacing: ".04em" });
+
+  // ───────────── Scene 4 · evidence and gaps (14.3 – 18.1) ─────────────
+  const s4 = scene(14.3, 18.1, { fin: 0.4, fout: 0.4 });
+  const c4 = caption(s4.root, T.evi);
+  const ev = el("div", "card", s4.root, null, { left: "190px", top: "290px", width: "1100px", height: "64px" });
+  const EV = [
+    ["Art. 9", "Risk management system", "risk-policy-v3.pdf", "ok", 15.0],
+    ["Art. 10", "Data and data governance", "data-lineage.xlsx", "part", 15.45],
+    ["Art. 11", "Technical documentation", null, "gap", 16.5],
+    ["Art. 12", "Record-keeping (logging)", "log-retention.pdf", "ok", 15.9],
+    ["Art. 27", "Fundamental rights impact assessment", null, "gap", 16.8],
+  ];
+  const evh = el("div", "thead", ev, `<div class="c" style="width:170px">ARTICLE</div><div class="c" style="width:420px">OBLIGATION</div><div class="c">EVIDENCE</div>`);
+  ev.style.height = px(64 + 100 * EV.length);
+  const LBL = { ok: ["p-ok", "Compliant"], part: ["p-part", "Partial"], gap: ["p-gap", "Gap"] };
+  const evRows = EV.map(([a, n, f, st, at], i) => {
+    const r = el("div", "row", ev, null, { top: px(64 + 100 * i), height: "100px" });
+    el("div", "art", r, a, { width: "170px", paddingLeft: "30px" });
+    el("div", "tx", r, n, { width: "420px", paddingLeft: "30px", fontWeight: 600, fontSize: "22px" });
+    const fl = el("div", "flip", r);
+    const front = el("span", "pill p-na", fl, "Not assessed");
+    const backP = el("span", "pill " + LBL[st][0], fl, LBL[st][1]);
+    const glow = el("div", "abs", r, null, { inset: 0, background: "rgba(138,90,51,.10)", opacity: 0 });
+    const file = f ? el("div", "file", s4.root, `<s>${f.split(".").pop().toUpperCase()}</s>${f}`) : null;
+    return { r, front, backP, file, at, st, glow, i };
+  });
+  const rd = el("div", "abs", s4.root, null, { left: "1360px", top: "300px", width: "380px" });
+  rd.innerHTML = `<svg viewBox="0 0 380 380" width="380" height="380"><circle cx="190" cy="190" r="160" fill="none" stroke="rgba(250,243,227,.12)" stroke-width="22"/><circle id="arc" cx="190" cy="190" r="160" fill="none" stroke="#d5aa4b" stroke-width="22" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" transform="rotate(-90 190 190)"/></svg>
+    <div style="position:absolute;left:0;right:0;top:118px;text-align:center"><div id="pct" style="font:700 120px/1 SG,sans-serif;letter-spacing:-.05em">9%</div><div class="kd" style="color:rgba(250,243,227,.55);margin-top:14px">${T.ready}</div></div>
+    <div id="leg" style="display:flex;justify-content:center;align-items:baseline;gap:24px;white-space:nowrap;margin-top:34px;font:500 22px/1 IN,sans-serif;color:rgba(250,243,227,.75)"></div>`;
+  const arc = rd.querySelector("#arc"), pct = rd.querySelector("#pct"), leg = rd.querySelector("#leg");
+  const legE = T.legend.map((l) => el("div", null, leg, `${l} <b style="color:#faf3e3;font-family:SG;font-size:34px;margin-left:6px">0</b>`));
+
+  // ───────────── Scene 5 · roadmap (17.9 – 21.4) ─────────────
+  const s5 = scene(17.9, 21.4, { fin: 0.4, fout: 0.4 });
+  const c5 = caption(s5.root, T.road);
+  const track = el("div", "abs", s5.root, null, { left: 0, top: 0, width: "2800px", height: "1080px" });
+  const LY = 640, X0 = 220, MW = 190; // Jan 2027 at X0, one month = MW px
+  const line = el("div", "abs", track, null, { left: px(X0 - 60), top: px(LY - 2), width: px(MW * 11 + 220), height: "4px", background: "linear-gradient(90deg, rgba(213,170,75,.3), #d5aa4b)", transformOrigin: "0 50%" });
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"].map((m, i) => {
+    const g = el("div", "abs", track, null, { left: px(X0 + i * MW), top: px(LY - 11) });
+    el("div", "tick-m", g); el("div", "mlab", g, m + (i === 0 ? " 2027" : ""));
+    return g;
+  });
+  const flagX = X0 + 11 * MW + 6;
+  const flag = el("div", "abs", track, null, { left: px(flagX), top: px(LY - 360), width: "4px", height: "360px", background: "#d5aa4b", boxShadow: "0 0 30px #d5aa4b" });
+  const flagL = el("div", "note", track, "<i></i>" + T.flag, { right: px(2800 - flagX + 24), top: px(LY - 360), fontSize: "24px" });
+  const ACTS = [
+    ["Art. 11 · Annex IV", "Draft the technical documentation", "MG", "Mihai Georgescu", "15 Feb", 1.5],
+    ["Art. 10", "Run the data governance review", "LP", "Laura Petrescu", "30 Apr", 3.9],
+    ["Art. 27", "Complete the FRIA", "AS", "Andreea Stan", "30 Jun", 5.9],
+    ["Art. 14 · 26(2)", "Train the human overseers", "VE", "Victor Enache", "31 Aug", 7.9],
+    ["Art. 49", "Register in the EU database", "MG", "Mihai Georgescu", "15 Oct", 9.5],
+  ];
+  const acts = ACTS.map(([a, n, ini, who, due, m], i) => {
+    const x = X0 + m * MW, up = i % 2 === 0;
+    const stem = el("div", "stem", track, null, { left: px(x - 1), top: px(up ? LY - 70 : LY), height: "70px", transformOrigin: up ? "50% 100%" : "50% 0" });
+    const dot = el("div", "dot", track, null, { left: px(x), top: px(LY) });
+    const c = el("div", "act", track, `<div class="k">${a}</div><h4>${n}</h4><div class="who"><span class="av">${ini}</span>${who}<span class="due">${due}</span></div>`,
+      { left: px(x - 200), top: up ? px(LY - 70 - 210) : px(LY + 70) });
+    return { stem, dot, c, x, up };
+  });
+
+  // ───────────── Scene 6 · review and the reports (21.2 – 25.0) ─────────────
+  const s6 = scene(21.2, 25.0, { fin: 0.4, fout: 0.45 });
+  const c6 = caption(s6.root, T.rev);
+  const c6b = caption(s6.root, T.rev2);
+  const fan = ["AI inventory", "Risk classification", "Obligation mapping", "Compliance roadmap"].map((n) => {
+    const p = el("div", "page", s6.root, null, { left: "700px", top: "290px" });
+    el("div", "k", p, "NovaBank Retail SRL", { position: "absolute", left: "40px", top: "44px" });
+    el("div", null, p, n, { position: "absolute", left: "40px", top: "76px", font: '700 40px/1.1 "SG", sans-serif', letterSpacing: "-.03em", width: "440px" });
+    for (let j = 0; j < 9; j++) el("div", "bar", p, null, { left: "40px", top: px(220 + j * 44), width: px(200 + ((j * 97) % 240)) });
+    return p;
+  });
+  const pg = el("div", "page", s6.root, null, { left: "700px", top: "290px" });
+  el("div", "k", pg, "Gap assessment", { position: "absolute", left: "40px", top: "44px" });
+  el("div", null, pg, "Credit Scoring Engine", { position: "absolute", left: "40px", top: "76px", font: '700 40px/1.1 "SG", sans-serif', letterSpacing: "-.03em" });
+  el("div", null, pg, "NovaBank Retail SRL · Version 2 · 3 Dec 2026", { position: "absolute", left: "40px", top: "130px", font: '400 17px/1 "IN", sans-serif', color: "#6f675a" });
+  const PR = [["Art. 9", "p-ok", "Compliant"], ["Art. 10", "p-part", "Partial"], ["Art. 11", "p-gap", "Gap"], ["Art. 12", "p-ok", "Compliant"], ["Art. 27", "p-gap", "Gap"]];
+  const prs = PR.map(([a, c, l], j) => {
+    const r = el("div", "abs", pg, `<span class="art" style="font-size:17px;width:90px">${a}</span><span class="bar" style="position:static;display:block;width:${150 + (j * 53) % 90}px;height:11px"></span><span class="pill ${c}" style="margin-left:auto;height:30px;font-size:13px;padding:0 12px">${l}</span>`,
+      { left: "40px", right: "40px", top: px(190 + j * 62), height: "50px", display: "flex", alignItems: "center", gap: "14px", borderTop: "1px solid #ebe4d6" });
+    return r;
+  });
+  el("div", null, pg, null, { position: "absolute", left: "40px", right: "40px", top: "530px", height: "1px", background: "#ebe4d6" });
+  el("div", "kd", pg, "Approved by", { position: "absolute", left: "40px", top: "556px", fontSize: "14px" });
+  const sig = el("div", "abs", pg, '<svg viewBox="0 0 330 90" width="330" height="90"><path d="M8 62 C 22 18, 44 10, 40 46 S 26 84, 52 60 C 70 42, 78 22, 92 44 C 102 62, 112 66, 124 40 C 132 24, 140 50, 150 56 C 164 62, 172 30, 188 40 C 202 50, 206 66, 224 46 C 238 30, 248 56, 266 50 C 280 46, 300 38, 322 40" fill="none" stroke="#1c1812" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>', { left: "34px", top: "584px" });
+  el("div", null, pg, "Elena Marin · Senior consultant · 3 Dec 2026", { position: "absolute", left: "40px", top: "686px", font: '500 17px/1 "IN", sans-serif', color: "#6f675a" });
+  const stamp = el("div", "stamp", s6.root, "Approved", { left: "1010px", top: "760px" });
+  const pipe = el("div", "abs", s6.root, null, { left: "210px", top: "330px", width: "420px", height: "480px" });
+  const pline = el("div", "abs", pipe, null, { left: "16px", top: "20px", width: "4px", height: "420px", background: "rgba(250,243,227,.15)" });
+  const pfill = el("div", "abs", pipe, null, { left: "16px", top: "20px", width: "4px", height: "420px", background: "#d5aa4b", transformOrigin: "50% 0" });
+  const nodes = ["Draft", "In review", "Approved", "Released"].map((n, i) => {
+    const d = el("div", "node", pipe, `<i></i>${n}`, { top: px(i * 140 + 4) });
+    return { d, i: d.querySelector("i"), at: [21.6, 22.3, 23.15, 23.9][i] };
+  });
+  const LOGS = [["Generated from the record", "21:02 · Ana Pop"], ["Submitted for review", "21:04 · Ana Pop"], ["Approved", "21:09 · Elena Marin"], ["Released to the client", "21:10 · Elena Marin"]];
+  const logs = LOGS.map(([b, s], i) => ({ e: el("div", "log", s6.root, `<b>${b}</b><span>${s}</span>`, { left: "1300px", top: px(330 + i * 118) }), at: [21.6, 22.3, 23.15, 23.9][i] }));
+
+  // ───────────── Scene 7 · end card (24.8 – 28) ─────────────
+  const s7 = scene(24.8, 28, { fin: 0.45, last: true });
+  const end = el("div", "end", s7.root, `<div class="brand"><img src="screens/hub-mark.png"><div class="n">Actum</div></div>
+    <div class="by">by SenecAI</div><div class="tag">${T.tag}</div>
+    <div class="cta"><span class="url">actum.senecai.eu</span><span class="btn">${T.btn}</span></div>`);
+  const endParts = [...end.children];
+
+  window.DURATION = 28;
+  window.render = function (t) {
+    const bg = document.getElementById("bg");
+    bg.style.setProperty("--gx", 60 + 15 * Math.sin(t / 4) + "%");
+    bg.style.setProperty("--gy", 35 + 10 * Math.cos(t / 5) + "%");
+    setT(document.getElementById("grid"), `translate(${(t * 9) % 80}px, ${(t * 5) % 80}px)`);
+
+    // Scene fades and a camera that never stops: a slow push with a small 3D drift.
+    scenes.forEach((s) => {
+      const u = t - s.a, len = s.b - s.a, fin = s.fin ?? 0.35, fout = s.fout ?? 0.35;
+      if (t < s.a - 0.01 || t > s.b + 0.01) { op(s.root, 0); s.root.style.visibility = "hidden"; return; }
+      s.root.style.visibility = "visible";
+      const a = Math.min(eo(u / fin), s.last ? 1 : eo((len - u) / fout));
+      op(s.root, a);
+      const k = u / len, inK = eo(u / 0.7);
+      setT(s.root, `perspective(2400px) translateY(${(1 - inK) * 40}px) rotateX(${(1 - inK) * 6 + Math.sin(t * 0.7) * 0.6}deg) rotateY(${Math.sin(t * 0.5) * 1.2}deg) scale(${0.97 + 0.05 * k})`);
+    });
+
+    // ── 0 · hook
+    reveal(hook1, t - 0.15, 0.06);
+    reveal(hook2, t - 1.15, 0.07);
+    const fly = eio(seg(t, 2.75, 3.45));
+    ghosts.forEach((g) => {
+      const kin = eo(seg(t, 0.1 + g.i * 0.12, 1.1 + g.i * 0.12));
+      const dx = Math.sin(t * 0.6 + g.i) * 26, dy = Math.cos(t * 0.5 + g.i * 2) * 18;
+      const fromX = g.x < 960 ? -500 : 2300;
+      op(g.e, 0.45 * kin * (1 - seg(t, 2.6, 3.0)));
+      setT(g.e, `translate(${lerp(fromX, g.x, kin) + dx}px, ${g.y + dy}px) scale(${0.85})`);
+      g.e.style.filter = "blur(2px)";
+    });
+    chips.forEach((c) => {
+      const kin = eo(seg(t, 0.35 + c.i * 0.14, 1.3 + c.i * 0.14));
+      const dx = Math.sin(t * 0.7 + c.i * 1.7) * 30, dy = Math.cos(t * 0.6 + c.i) * 20;
+      const fromX = c.x < 960 ? -600 : 2400;
+      const sx = lerp(fromX, c.x, kin) + dx, sy = c.y + dy;
+      // Target: the name cell of its row in the inventory table.
+      const tx = TB.x + 22, ty = TB.y + 64 + 92 * c.i + 10;
+      const x = lerp(sx, tx, fly), y = lerp(sy, ty, fly);
+      setT(c.e, `translate(${x}px, ${y}px) rotate(${(1 - kin) * (c.i % 2 ? 8 : -8)}deg)`);
+      op(c.e, kin * (1 - seg(t, 3.35, 3.6)));
+      // The hook's text steps back while the chips fly to the table.
+      c.e.style.zIndex = 2;
+    });
+    const hookOut = seg(t, 2.6, 3.0);
+    op(hook1.d, 1 - hookOut); op(hook2.d, 1 - hookOut);
+    setT(hook1.d, `scale(${1 - hookOut * 0.1})`); setT(hook2.d, `scale(${1 - hookOut * 0.1})`);
+
+    // ── 1 · inventory
+    {
+      const u = t - 3.2;
+      reveal(c1, u);
+      op(tbl, eo(seg(t, 3.0, 3.4)));
+      stats.forEach((s, i) => { const k = eo(seg(t, 3.5 + i * 0.15, 4.6 + i * 0.15)); s.b.textContent = Math.round(s.v * k); op(s.d, eo(seg(t, 3.4 + i * 0.15, 3.8 + i * 0.15))); });
+      rows.forEach((r, i) => {
+        op(r.cells[0], seg(t, 3.35, 3.6));
+        r.cells.slice(1).forEach((c, j) => { const k = eo(seg(t, 3.6 + i * 0.07 + j * 0.12, 4.1 + i * 0.07 + j * 0.12)); op(c, k); setT(c, `translateX(${(1 - k) * 40}px)`); });
+      });
+      // The cursor glides to the Credit Scoring Engine row and clicks.
+      const cx = lerp(1500, 620, eio(seg(t, 4.9, 5.75))), cy = lerp(1000, TB.y + 64 + 92 + 40, eio(seg(t, 4.9, 5.75)));
+      op(cursor, seg(t, 4.8, 5.0)); const press = seg(t, 5.8, 5.9) - seg(t, 5.9, 6.05);
+      setT(cursor, `translate(${cx}px, ${cy}px) scale(${1 - 0.15 * press})`);
+      const rk = seg(t, 5.85, 6.35); op(ripple, rk > 0 ? 1 - rk : 0);
+      setT(ripple, `translate(${cx - 60}px, ${cy - 60}px) scale(${0.2 + rk})`);
+      op(hl, seg(t, 5.85, 6.0));
+      rows[1].r.style.background = t > 5.85 ? "#fbf4e6" : "#fdfbf7";
+      // Zoom into the clicked row on the way to the next scene.
+      const z = eio(seg(t, 6.0, 6.8));
+      if (t > 6.0) setT(s1.root, `${s1.root.style.transform} translate(${(960 - 760) * z}px, ${(540 - (TB.y + 64 + 92 + 46)) * z}px) scale(${1 + 0.6 * z})`);
+    }
+
+    // ── 2 · classification
+    {
+      const u = t - 6.6;
+      reveal(c2, u - 0.15);
+      setT(cc, `scale(${lerp(0.82, 1, eo(seg(t, 6.6, 7.2)))})`); cc.style.transformOrigin = "40% 20%";
+      rules.forEach((r, i) => {
+        const a = 7.15 + i * 0.6;
+        drawTick(r.tk.firstChild, seg(t, a, a + 0.45));
+        r.rt.style.clipPath = `inset(0 ${(1 - eo(seg(t, a + 0.1, a + 0.55))) * 100}% 0 0)`;
+        [...r.ra.children].forEach((ch, j) => { const k = back(seg(t, a + 0.4 + j * 0.1, a + 0.7 + j * 0.1)); op(ch, clamp(k)); setT(ch, `scale(${0.6 + 0.4 * k})`); });
+        op(r.r, seg(t, a - 0.1, a + 0.05));
+      });
+      // Role appears with the first two rules; the risk class lands after the last one.
+      roleTx.style.clipPath = `inset(0 ${(1 - eo(seg(t, 8.2, 8.7))) * 100}% 0 0)`;
+      const sk = seg(t, 9.6, 9.85);
+      op(badge, sk > 0 ? 1 : 0);
+      setT(badge, `scale(${lerp(2.4, 1, eo(sk))}) rotate(${lerp(-10, 0, eo(sk))}deg)`);
+      op(slot, 1 - sk);
+      const rk = seg(t, 9.8, 10.5);
+      op(ringB, rk > 0 ? 1 - rk : 0);
+      const R = 40 + rk * 420; Object.assign(ringB.style, { width: px(R * 2), height: px(R * 2), marginLeft: px(-R), marginTop: px(-R) });
+      const shake = t > 9.83 && t < 10.15 ? Math.sin(t * 120) * 7 * (1 - seg(t, 9.83, 10.15)) : 0;
+      setT(rp, `translate(${shake}px, ${shake * 0.6}px)`);
+      stTx.textContent = t > 9.85 ? "Confirmed by Elena Marin" : "Preliminary";
+      stTx.style.color = t > 9.85 ? "#1c1812" : "#6f675a";
+      const dk = eo(seg(t, 9.9, 10.4)); op(det, dk); setT(det, `translateY(${(1 - dk) * 20}px)`);
+    }
+
+    // ── 3 · obligations
+    {
+      const u = t - 10.7;
+      reveal(c3, u - 0.1);
+      orows.forEach((r, i) => { const k = eo(seg(t, 10.95 + i * 0.085, 11.4 + i * 0.085)); op(r, k); setT(r, `translateX(${(1 - k) * 90}px)`); });
+      const scroll = eio(seg(t, 12.0, 14.3)) * (olH - 770);
+      setT(olIn, `translateY(${-scroll}px)`);
+      const n = Math.round(21 * eo(seg(t, 11.0, 13.4)));
+      cntNum.textContent = n;
+      const bk = back(seg(t, 10.85, 11.2)); setT(cntBadge, `scale(${0.5 + 0.5 * bk})`); op(cntBadge, clamp(bk));
+    }
+
+    // ── 4 · evidence and gaps
+    {
+      const u = t - 14.3;
+      reveal(c4, u - 0.1);
+      const evRect = { x: 190, y: 290 };
+      let score = 9; const counts = [0, 0, 0];
+      evRows.forEach((r) => {
+        const rk = eo(seg(t, 14.5 + r.i * 0.08, 14.9 + r.i * 0.08)); op(r.r, rk); setT(r.r, `translateY(${(1 - rk) * 30}px)`);
+        const land = seg(t, r.at - 0.45, r.at);
+        if (r.file) {
+          // Files arc in from the right edge into the evidence column of their row.
+          const tx = evRect.x + 650, ty = evRect.y + 64 + 100 * r.i + 26;
+          const sx = 1980, sy = 160 + r.i * 40;
+          const k = eio(land);
+          const x = lerp(sx, tx, k), y = lerp(sy, ty, k) - Math.sin(k * Math.PI) * 140;
+          op(r.file, seg(t, r.at - 0.5, r.at - 0.4));
+          setT(r.file, `translate(${x}px, ${y}px) rotate(${(1 - k) * 18}deg) scale(${1 + (1 - k) * 0.25})`);
+        }
+        const fk = eio(seg(t, r.at, r.at + 0.35));
+        setT(r.front, `rotateX(${fk * 180}deg)`); setT(r.backP, `rotateX(${(fk - 1) * 180}deg)`);
+        const pulse = r.st === "gap" ? seg(t, r.at + 0.1, r.at + 0.25) - seg(t, r.at + 0.25, r.at + 0.8) : 0;
+        op(r.glow, clamp(pulse));
+        if (fk > 0.5) { counts[{ ok: 0, part: 1, gap: 2 }[r.st]]++; }
+        score += { ok: 22, part: 11, gap: 0 }[r.st] * eo(seg(t, r.at, r.at + 0.6));
+      });
+      arc.style.strokeDashoffset = 100 - score;
+      pct.textContent = Math.round(score) + "%";
+      legE.forEach((e, i) => { e.lastChild.textContent = counts[i]; });
+      op(rd, eo(seg(t, 14.5, 14.9)));
+    }
+
+    // ── 5 · roadmap
+    {
+      const u = t - 17.9;
+      reveal(c5, u - 0.1);
+      const lk = eio(seg(t, 18.1, 20.4));
+      setT(line, `scaleX(${lk})`);
+      const head = X0 - 60 + lk * (MW * 11 + 220);
+      months.forEach((m, i) => op(m, seg(head, X0 + i * MW - 40, X0 + i * MW)));
+      acts.forEach((a) => {
+        const k = seg(head, a.x - 20, a.x + 160);
+        op(a.dot, k > 0 ? 1 : 0); setT(a.dot, `scale(${back(seg(head, a.x - 20, a.x + 60))})`);
+        setT(a.stem, `scaleY(${eo(k)})`);
+        const ck = back(seg(head, a.x + 40, a.x + 260));
+        op(a.c, clamp(ck * 1.4)); setT(a.c, `translateY(${(1 - ck) * (a.up ? 40 : -40)}px) scale(${0.85 + 0.15 * ck})`);
+      });
+      const fk = eo(seg(head, flagX - 30, flagX + 40));
+      setT(flag, `scaleY(${fk})`); flag.style.transformOrigin = "50% 100%";
+      op(flagL, eo(seg(t, 20.5, 20.9)));
+      setT(track, `translateX(${-lerp(0, 720, eio(seg(t, 18.3, 21.4)))}px)`);
+    }
+
+    // ── 6 · review
+    {
+      const u = t - 21.2;
+      const swap = seg(t, 23.95, 24.15);
+      reveal(c6, u - 0.1); op(c6.d, 1 - swap);
+      reveal(c6b, t - 24.05); op(c6b.d, swap);
+      const pk = eo(seg(t, 21.3, 21.8)); setT(pg, `translateY(${(1 - pk) * 80}px) rotate(${(1 - pk) * 4}deg)`); op(pg, pk);
+      prs.forEach((r, j) => op(r, eo(seg(t, 21.6 + j * 0.1, 21.9 + j * 0.1))));
+      sig.querySelector("path").style.strokeDashoffset = 1 - eio(seg(t, 22.6, 23.25));
+      const stk = seg(t, 23.2, 23.4);
+      op(stamp, stk > 0 ? 1 : 0); setT(stamp, `rotate(-9deg) scale(${lerp(2.2, 1, eo(stk))})`);
+      setT(pfill, `scaleY(${eio(seg(t, 21.6, 23.9))})`);
+      nodes.forEach((n) => {
+        const on = t >= n.at;
+        n.d.style.color = on ? "#faf3e3" : "rgba(250,243,227,.4)";
+        n.i.style.background = on ? "#d5aa4b" : "#14130d"; n.i.style.borderColor = on ? "#d5aa4b" : "rgba(250,243,227,.3)";
+        n.i.style.boxShadow = on ? `0 0 0 ${10 * (1 - seg(t, n.at, n.at + 0.5))}px rgba(213,170,75,.35)` : "none";
+      });
+      logs.forEach((l) => { const k = eo(seg(t, l.at, l.at + 0.35)); op(l.e, k); setT(l.e, `translateX(${(1 - k) * 60}px)`); });
+      // The other four reports fan out behind the approved one.
+      const fk = eio(seg(t, 24.0, 24.6));
+      op(pipe, 1 - fk); logs.forEach((l) => op(l.e, Math.min(+l.e.style.opacity, 1 - fk)));
+      fan.forEach((p, i) => {
+        const side = i < 2 ? -1 : 1, d = i % 2 === 0 ? 2 : 1;
+        op(p, fk);
+        setT(p, `translateX(${side * d * 230 * fk}px) translateY(${(d * 26) * fk}px) rotate(${side * d * 5 * fk}deg) scale(${1 - 0.08 * d * fk})`);
+      });
+      op(stamp, Math.min(+stamp.style.opacity, 1));
+    }
+
+    // ── 7 · end card
+    endParts.forEach((p, i) => { const k = eo(seg(t, 25.0 + i * 0.18, 25.5 + i * 0.18)); op(p, k); setT(p, `translateY(${(1 - k) * 30}px)`); });
+  };
+  window.ready = Promise.all([document.fonts.ready, ...[...document.images].map((i) => (i.decode ? i.decode().catch(() => {}) : null))]);
+  window.render(0);
+})();
+</script>
+</body>
+</html>

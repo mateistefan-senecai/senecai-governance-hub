@@ -21,3 +21,22 @@ the law firm Ionescu & Asociații), rendered frame by frame from an animated pag
 No music: add a licensed track in the editor (about 120 BPM; the scene cuts fall on whole and
 half seconds). The 2 December 2027 date in script A comes from the legal content and needs the
 product owner's legal sign-off before the spot is published.
+
+## Actum in motion (no screenshots)
+
+`motion.html` is a second renderer: a 28-second spot in which the Actum interface is redrawn
+in HTML and animated (AI systems fly into the inventory, the rules fire with their articles,
+the risk class stamps in, obligations cascade, evidence lands and the readiness ring fills,
+the roadmap draws itself, a reviewer signs the report). Nothing in it is a screenshot, so it
+does not go stale when the UI changes, but its demo data (NovaBank, Credit Scoring Engine)
+should follow the app's.
+
+- `node record-motion.cjs en video out/actum-in-motion-en.mp4` (or `ro`): 1920×1080, 30 fps.
+  `node record-motion.cjs ro stills 4,10.2` saves single frames.
+- `?lang=en|ro` changes the captions only; the interface stays in English, as in the app.
+- The Romanian captions use the website's formal voice ("dumneavoastră", "IA").
+- `out/` is not committed: render it again from the scripts.
+- Same caveats as above: no music (cuts fall on whole and half seconds), and the
+  2 December 2027 date needs the product owner's legal sign-off before publishing.
+- `fonts/JetBrainsMono-*.ttf` (Apache 2.0, see `fonts/jetbrains-mono-LICENSE.txt`) for the
+  article references.
