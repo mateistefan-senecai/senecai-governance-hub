@@ -36,7 +36,11 @@ should follow the app's.
 - `?lang=en|ro` changes the captions only; the interface stays in English, as in the app.
 - The Romanian captions use the website's formal voice ("dumneavoastră", "IA").
 - `out/` is not committed: render it again from the scripts.
-- Same caveats as above: no music (cuts fall on whole and half seconds), and the
-  2 December 2027 date needs the product owner's legal sign-off before publishing.
+- The 2 December 2027 date needs the product owner's legal sign-off before publishing.
+- Sound: `soundtrack.py` synthesises an original 28-second track in code (music at 120 BPM in
+  A minor plus effects timed to the animation: click, stamps, file landings, signature), so it
+  needs no licence. Its docstring has the commands that normalise it to -16 LUFS and mux it
+  into `out/actum-in-motion-<lang>-sound.mp4`. If you change timings in `motion.html`, change the
+  matching times in `soundtrack.py`. The website uses the silent versions (they autoplay muted).
 - `fonts/JetBrainsMono-*.ttf` (Apache 2.0, see `fonts/jetbrains-mono-LICENSE.txt`) for the
   article references.
