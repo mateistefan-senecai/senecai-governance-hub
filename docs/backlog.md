@@ -69,6 +69,19 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
 
 ## Before real clients use the platform
 
+- **Move to the EU (found 7 Dec 2026):** the app runs in Vercel's `iad1` (Washington, D.C.) and the
+  Neon database in AWS US East 1 (N. Virginia). Before any real client data: create a Neon database
+  in Frankfurt (aws-eu-central-1) through Vercel Storage, connect it to the project, set the Function
+  Region to Frankfurt (`fra1`), redeploy (an empty database gets migrations, content and demo data),
+  then update the sub-processor table on the Security & data page (website repo,
+  `actum-security.html`). Save the demo requests first; keep the old database a week as backup.
+  Until then the pilot runs with test or fictitious data, as the Security & data page says.
+- The Vercel project is on the Hobby plan, which is for non-commercial use; move to Pro (also
+  gives Vercel's DPA). Turn on two-factor authentication for the Neon and Vercel accounts.
+- Security & data page (actum.senecai.eu/security, published 7 Dec 2026) promises: a DPA on
+  request (prepare it, listing Vercel, Neon and Resend), deletion within 30 days after the end
+  of a subscription, database access limited to one member of SenecAI's technical team.
+
 - Built on 26 Nov 2026 for the pilot: user invitations (with law firm workspaces opened
   by SenecAI at `/firms`), the pilot flag with its PDF watermark, the "Send feedback"
   button, and branding (logo on PDFs). Built on 30 Nov 2026: password reset (by email, or
