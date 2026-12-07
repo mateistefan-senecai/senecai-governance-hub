@@ -76,6 +76,9 @@ export function MarketingShell({ children, showDemoButton = true }: { children: 
           <a href="https://www.senecai.eu/" className={`rounded text-[#A67C1A] hover:text-[#8A6512] ${FOCUS}`}>
             senecai.eu
           </a>
+          <a href="/security" className={`rounded text-[#A67C1A] hover:text-[#8A6512] ${FOCUS}`}>
+            Security &amp; data
+          </a>
           <a href="https://www.senecai.eu/privacy-policy" className={`rounded text-[#A67C1A] hover:text-[#8A6512] ${FOCUS}`}>
             Privacy policy
           </a>

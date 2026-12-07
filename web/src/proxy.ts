@@ -29,6 +29,7 @@ export default auth((req) => {
   const isPublicRoute =
     pathname === "/" ||
     pathname === "/ro" ||
+    pathname === "/security" ||
     pathname === "/request-demo" ||
     pathname.startsWith("/invite/") ||
     pathname === "/forgot-password" ||
@@ -37,6 +38,10 @@ export default auth((req) => {
 
   if (pathname === "/ro") {
     return NextResponse.rewrite(`${LANDING_SOURCE}/ro`);
+  }
+  // The Security & data page, maintained with the landing page on the SenecAI website.
+  if (pathname === "/security") {
+    return NextResponse.rewrite(`${LANDING_SOURCE}/security`);
   }
   if (!isLoggedIn && pathname === "/") {
     return NextResponse.rewrite(LANDING_SOURCE);
