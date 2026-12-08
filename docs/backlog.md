@@ -67,6 +67,40 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
   fictitious data, covered by a short test agreement. Before the pilot: a watermark on
   PDFs ("Test version – not legal advice") and a "Send feedback" button.
 
+## Found in the first demo (8 Dec 2026)
+
+- **Annex III recruitment systems classified without the Art. 6(4) duty.** Pilot client ReLoop.me
+  has three systems used in HR and recruitment (Profile Intel, Role Intel API, Role Intel), all
+  classified limited risk. The product owner's reading: all three fall under Annex III point 4
+  (employment) and are not high-risk only through the Art. 6(3) derogation, so each must carry
+  "Document the Art. 6(3) assessment and register the system" (Art. 6(4), Art. 49(2)). Only Role
+  Intel got it; Profile Intel and Role Intel API have only their Art. 50 obligation. To do: open
+  the two systems' classification answers and find why the Annex III point 4 test did not match
+  (the client's answers, the question wording, or the area-to-purpose mapping in
+  `content/ai-act/classification.json`); fix the content in a new version if the questionnaire
+  is at fault, and reopen the classification of the affected systems. While there, check the
+  profiling question for all three: an Annex III system that profiles people cannot use the
+  derogation and is high-risk (Art. 6(3), last subparagraph). Profile Intel analyses a person's CV.
+  Note: Role Intel API's record says it "reads roles, never people" and its terms prohibit using the
+  output to rank, screen or reject candidates; its classification reads "Not listed in Annex III"
+  with an Art. 7 flag for the reviewer. Weigh that when deciding whether it is an Annex III system.
+  On hold (8 Dec 2026).
+
+- **Product owner's notes after the demo** (8 Dec 2026, not yet scheduled):
+  - Remove the AI literacy obligation (Art. 4) from the per-system evaluation: it applies to the
+    company as a whole and belongs at company level only.
+  - Add a "Back" button on the AI system page (`/clients/[clientId]/systems/...`, the page with
+    "Edit record" and "Reclassify") that returns to the client's AI inventory (confirmed 8 Dec 2026).
+  - Where obligations are counted, also say for how many systems, e.g. "5 obligations across
+    3 systems": the inventory's "Open obligations" figure and the Gap assessment page's
+    "Obligations" figure (confirmed 8 Dec 2026).
+  - Fold the applicability check into the AI inventory, which gets an "information about the
+    company" part filled in before the first system.
+  - Streamline collecting data about each AI system. Suggestion from the pilot client: gather
+    relevant data from the company's website. If built, it may only pre-fill inventory fields
+    for the user to confirm; classification stays on the user's answers (deterministic, no AI).
+  - Streamline the evidence and gap-assessment steps.
+
 ## Before real clients use the platform
 
 - **Move to the EU (found 7 Dec 2026):** the app runs in Vercel's `iad1` (Washington, D.C.) and the

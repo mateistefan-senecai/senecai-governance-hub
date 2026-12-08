@@ -3,6 +3,9 @@ import type { Tx } from "@/lib/tenant";
 import type { DemoRequestStatus, DemoRequesterType } from "@/generated/prisma/enums";
 import { audit, type Actor } from "./audit";
 import { ValidationError } from "./classification";
+import { CONSULTANT_MODES, INPUT_METHODS, QUESTIONNAIRE } from "@/lib/feedback-questionnaire";
+
+export { QUESTIONNAIRE } from "@/lib/feedback-questionnaire";
 
 export const REQUESTER_TYPE_LABEL: Record<DemoRequesterType, string> = {
   LAW_FIRM: "Law firm",
@@ -92,3 +95,44 @@ export async function createConsultationRequest(
 
 /** Topic prefix of feedback sent with Actum's "Send feedback" button; the page it was sent from follows. */
 export const FEEDBACK_TOPIC = "Feedback:";
+
+/** Topic of an answer to the public feedback questionnaire (/feedback). */
+export const QUESTIONNAIRE_TOPIC = `${FEEDBACK_TOPIC} Questionnaire`;
+
+const ANSWER_MAX = 2000;
+
+const questionnaireSchema = z.object({
+  name: z.string().trim().min(1, "Scrie-ți numele.").max(120),
+  email: z.string().trim().toLowerCase().max(200).pipe(z.email("Scrie o adresă de email validă.")),
+  organization: z.string().trim().min(1, "Scrie numele companiei.").max(200),
+  consent: z.literal("on", "Bifează acordul de la final ca să trimiți răspunsurile."),
+});
+
+export type QuestionnaireInput = z.input<typeof questionnaireSchema> & { answers: Record<string, string> };
+
+/**
+ * Stores an answer to the public feedback questionnaire in SenecAI's request
+ * inbox, as feedback. Runs without a tenant (withPublic), like a demo request.
+ */
+export async function createQuestionnaireResponse(tx: Tx, input: QuestionnaireInput, now = new Date()) {
+  const parsed = questionnaireSchema.safeParse(input);
+  if (!parsed.success) throw new ValidationError(parsed.error.issues[0].message);
+  const answers = input.answers ?? {};
+  if (!answers.overall?.trim()) throw new ValidationError("Răspunde măcar la prima întrebare.");
+  if (answers.inputMethod && !(INPUT_METHODS as readonly string[]).includes(answers.inputMethod)) {
+    throw new ValidationError("Alege una dintre variantele de introducere a datelor.");
+  }
+  if (answers.consultant && !(CONSULTANT_MODES as readonly string[]).includes(answers.consultant)) {
+    throw new ValidationError("Alege una dintre variantele de implicare a consultantului.");
+  }
+  for (const q of QUESTIONNAIRE) {
+    if ((answers[q.key] ?? "").length > ANSWER_MAX) throw new ValidationError(`Păstrează fiecare răspuns sub ${ANSWER_MAX} de caractere.`);
+  }
+  const message = QUESTIONNAIRE.filter((q) => answers[q.key]?.trim())
+    .map((q) => `${q.question}\n${answers[q.key].trim()}`)
+    .join("\n\n");
+  const { name, email, organization } = parsed.data;
+  await tx.demoRequest.createMany({
+    data: [{ name, email, organization, requesterType: "COMPANY", topic: QUESTIONNAIRE_TOPIC, message, consentAt: now }],
+  });
+}

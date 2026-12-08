@@ -23,7 +23,8 @@ export default auth((req) => {
   // "/" shows signed-out visitors the landing page (fetched from the SenecAI website,
   // see src/lib/site.ts; "/ro" is its Romanian version) and sends signed-in visitors to
   // /home, which routes them by role.
-  // "/request-demo" is the landing page's form, public here. "/invite/<token>" is where an
+  // "/request-demo" is the landing page's form, public here; so is "/feedback", the
+  // questionnaire sent to pilot users after a demo. "/invite/<token>" is where an
   // invitation link lands, before the invitee has an account; the password
   // reset pages serve someone who cannot sign in.
   const isPublicRoute =
@@ -31,6 +32,7 @@ export default auth((req) => {
     pathname === "/ro" ||
     pathname === "/security" ||
     pathname === "/request-demo" ||
+    pathname === "/feedback" ||
     pathname.startsWith("/invite/") ||
     pathname === "/forgot-password" ||
     pathname.startsWith("/reset-password/") ||
