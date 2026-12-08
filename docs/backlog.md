@@ -81,12 +81,16 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
   is at fault, and reopen the classification of the affected systems. While there, check the
   profiling question for all three: an Annex III system that profiles people cannot use the
   derogation and is high-risk (Art. 6(3), last subparagraph). Profile Intel analyses a person's CV.
+  Note: Role Intel API's record says it "reads roles, never people" and its terms prohibit using the
+  output to rank, screen or reject candidates; its classification reads "Not listed in Annex III"
+  with an Art. 7 flag for the reviewer. Weigh that when deciding whether it is an Annex III system.
   On hold (8 Dec 2026).
 
 - **Product owner's notes after the demo** (8 Dec 2026, not yet scheduled):
   - Remove the AI literacy obligation (Art. 4) from the per-system evaluation: it applies to the
     company as a whole and belongs at company level only.
-  - Add a "Back" button that returns to the inventory (screen to confirm with the product owner).
+  - Add a "Back" button on the AI system page (`/clients/[clientId]/systems/...`, the page with
+    "Edit record" and "Reclassify") that returns to the client's AI inventory (confirmed 8 Dec 2026).
   - Where obligations are counted, also say for how many systems, e.g. "5 obligations across
     3 systems": the inventory's "Open obligations" figure and the Gap assessment page's
     "Obligations" figure (confirmed 8 Dec 2026).
