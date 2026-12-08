@@ -87,8 +87,9 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
   - Remove the AI literacy obligation (Art. 4) from the per-system evaluation: it applies to the
     company as a whole and belongs at company level only.
   - Add a "Back" button that returns to the inventory (screen to confirm with the product owner).
-  - Where open obligations are counted, also say for how many systems they are open (screen to
-    confirm).
+  - Where obligations are counted, also say for how many systems, e.g. "5 obligations across
+    3 systems": the inventory's "Open obligations" figure and the Gap assessment page's
+    "Obligations" figure (confirmed 8 Dec 2026).
   - Fold the applicability check into the AI inventory, which gets an "information about the
     company" part filled in before the first system.
   - Streamline collecting data about each AI system. Suggestion from the pilot client: gather
