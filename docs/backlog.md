@@ -81,6 +81,20 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
   is at fault, and reopen the classification of the affected systems. While there, check the
   profiling question for all three: an Annex III system that profiles people cannot use the
   derogation and is high-risk (Art. 6(3), last subparagraph). Profile Intel analyses a person's CV.
+  On hold (8 Dec 2026).
+
+- **Product owner's notes after the demo** (8 Dec 2026, not yet scheduled):
+  - Remove the AI literacy obligation (Art. 4) from the per-system evaluation: it applies to the
+    company as a whole and belongs at company level only.
+  - Add a "Back" button that returns to the inventory (screen to confirm with the product owner).
+  - Where open obligations are counted, also say for how many systems they are open (screen to
+    confirm).
+  - Fold the applicability check into the AI inventory, which gets an "information about the
+    company" part filled in before the first system.
+  - Streamline collecting data about each AI system. Suggestion from the pilot client: gather
+    relevant data from the company's website. If built, it may only pre-fill inventory fields
+    for the user to confirm; classification stays on the user's answers (deterministic, no AI).
+  - Streamline the evidence and gap-assessment steps.
 
 ## Before real clients use the platform
 
