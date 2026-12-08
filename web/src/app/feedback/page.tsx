@@ -23,7 +23,7 @@ export default function FeedbackPage() {
             te mai întrebăm câteva lucruri.
           </p>
           <p>
-            Sunt opt întrebări și durează în jur de cinci minute. Te rugăm să nu incluzi date personale sau confidențiale.
+            Sunt nouă întrebări și durează în jur de cinci minute. Te rugăm să nu incluzi date personale sau confidențiale.
           </p>
         </div>
         <div className="mt-8">

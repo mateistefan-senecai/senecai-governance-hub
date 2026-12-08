@@ -104,16 +104,20 @@ export function FeedbackQuestionnaireForm() {
         </div>
       </Question>
 
-      <Question n={4} title={Q.streamline}>
+      <Question n={4} title={Q.reports}>
+        <Area name="reports" value={v.reports} />
+      </Question>
+
+      <Question n={5} title={Q.streamline}>
         <Area name="streamline" value={v.streamline} />
       </Question>
 
-      <Question n={5} title={Q.inputMethod}>
+      <Question n={6} title={Q.inputMethod}>
         <Choices name="inputMethod" options={INPUT_METHODS} value={v.inputMethod} />
         <Area name="inputMethodNote" value={v.inputMethodNote} label={<>De ce? {OPTIONAL}</>} rows={2} />
       </Question>
 
-      <Question n={6} title="În ce context ai plăti pentru o astfel de platformă? Ce preț pe lună ți s-ar părea rezonabil?">
+      <Question n={7} title="În ce context ai plăti pentru o astfel de platformă? Ce preț pe lună ți s-ar părea rezonabil?">
         <Area name="payContext" value={v.payContext} label="Contextul" />
         <div className="sm:max-w-[320px]">
           <label htmlFor="price" className={LABEL}>Preț rezonabil pe lună</label>
@@ -121,11 +125,11 @@ export function FeedbackQuestionnaireForm() {
         </div>
       </Question>
 
-      <Question n={7} title={Q.toPay}>
+      <Question n={8} title={Q.toPay}>
         <Area name="toPay" value={v.toPay} />
       </Question>
 
-      <Question n={8} title={Q.consultant}>
+      <Question n={9} title={Q.consultant}>
         <Choices name="consultant" options={CONSULTANT_MODES} value={v.consultant} />
         <Area name="consultantNote" value={v.consultantNote} label={<>De ce? {OPTIONAL}</>} rows={2} />
       </Question>

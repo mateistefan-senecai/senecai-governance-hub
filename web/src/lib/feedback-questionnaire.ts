@@ -11,6 +11,7 @@ export const QUESTIONNAIRE = [
   { key: "wouldUse", question: "Ai folosi o platformă de acest tip? Dacă da, în ce context?" },
   { key: "mostUseful", question: "Care a fost cea mai utilă funcționalitate?" },
   { key: "leastUseful", question: "Care a fost cea mai puțin utilă?" },
+  { key: "reports", question: "Rapoartele PDF ți se par complete și utile? Ce ai mai adăuga în ele?" },
   { key: "streamline", question: "Cum am putea simplifica introducerea datelor despre companie și despre sistemele AI?" },
   { key: "inputMethod", question: "Cum ai prefera să introduci datele despre sistemul tău AI?" },
   { key: "inputMethodNote", question: "Câteva cuvinte despre alegerea ta (opțional)" },
