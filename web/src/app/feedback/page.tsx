@@ -17,10 +17,15 @@ export default function FeedbackPage() {
         <h1 className="mt-3 font-extrabold leading-[1.08] tracking-[-0.03em] text-balance" style={{ fontSize: "clamp(30px, 4.4vw, 46px)" }}>
           Cum ți s-a părut Actum?
         </h1>
-        <p className="mt-4 max-w-[60ch] text-[16px] leading-[1.6] text-[#7C766B]">
-          Opt întrebări, cam cinci minute. Dintre ele, doar prima e obligatorie, plus datele tale de contact de la final. Te rugăm să nu incluzi date
-          personale sau confidențiale despre alte persoane.
-        </p>
+        <div className="mt-4 max-w-[62ch] space-y-3 text-[16px] leading-[1.6] text-[#7C766B]">
+          <p>
+            Îți mulțumim că ai testat Actum! Feedback-ul tău din timpul demo-ului ne-a ajutat deja, iar acum am vrea să
+            te mai întrebăm câteva lucruri.
+          </p>
+          <p>
+            Sunt opt întrebări și durează în jur de cinci minute. Te rugăm să nu incluzi date personale sau confidențiale.
+          </p>
+        </div>
         <div className="mt-8">
           <FeedbackQuestionnaireForm />
         </div>
