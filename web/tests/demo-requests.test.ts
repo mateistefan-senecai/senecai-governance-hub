@@ -7,7 +7,12 @@ import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { prisma } from "../src/lib/db";
 import { withPublic, withTenant, withUser } from "../src/lib/tenant";
-import { createConsultationRequest, createDemoRequest } from "../src/lib/services/demo-requests";
+import {
+  QUESTIONNAIRE_TOPIC,
+  createConsultationRequest,
+  createDemoRequest,
+  createQuestionnaireResponse,
+} from "../src/lib/services/demo-requests";
 import { ValidationError } from "../src/lib/services/classification";
 
 let senecai: { orgId: string; userId: string };
@@ -89,4 +94,34 @@ test("a consultation request from inside the Hub reaches SenecAI's inbox with it
   const stored = await withTenant(senecai, (tx) => tx.demoRequest.findFirstOrThrow({ where: { email: `test-c-${marker}` } }));
   assert.equal(stored.topic, "NIS2 (Directive (EU) 2022/2555)");
   assert.equal(await withTenant(ionescu, (tx) => tx.demoRequest.count()), 0);
+});
+
+test("a questionnaire answer is stored as feedback, each answer under its question", async () => {
+  const email = `test-q-${marker}`;
+  await withPublic((tx) =>
+    createQuestionnaireResponse(tx, {
+      name: "Test Person",
+      email,
+      organization: "Test Co",
+      consent: "on",
+      answers: { overall: "Useful.", price: "100 EUR", inputMethod: "Text scris, ca acum" },
+    }),
+  );
+  const [stored] = await withTenant(senecai, (tx) => tx.demoRequest.findMany({ where: { email } }));
+  assert.equal(stored.topic, QUESTIONNAIRE_TOPIC);
+  assert.match(stored.message ?? "", /impresia ta generală[^\n]*\nUseful\./);
+  assert.match(stored.message ?? "", /pe lună[^\n]*\n100 EUR/);
+});
+
+test("a questionnaire answer needs consent, the first answer and a known choice", async () => {
+  const base = { name: "Test Person", email: `test-q2-${marker}`, organization: "Test Co", consent: "on" as const };
+  await assert.rejects(withPublic((tx) => createQuestionnaireResponse(tx, { ...base, answers: {} })), ValidationError);
+  await assert.rejects(
+    withPublic((tx) => createQuestionnaireResponse(tx, { ...base, consent: undefined as never, answers: { overall: "x" } })),
+    ValidationError,
+  );
+  await assert.rejects(
+    withPublic((tx) => createQuestionnaireResponse(tx, { ...base, answers: { overall: "x", consultant: "Something else" } })),
+    ValidationError,
+  );
 });
