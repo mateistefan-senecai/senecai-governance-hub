@@ -356,6 +356,9 @@ model SystemObligation {
   statusRationale   String?
   assessedById      String?
   assessedAt        DateTime?
+  /// The status was set by a company user (a self-assessment), not yet
+  /// confirmed by a reviewer. A reviewer's assessment clears it.
+  selfAssessed      Boolean           @default(false)
   /// Set when the system or the legal content changed after assessment.
   needsReassessment Boolean           @default(false)
   ownerName         String?

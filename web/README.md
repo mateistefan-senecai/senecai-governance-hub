@@ -60,9 +60,14 @@ npm test
 - `tests/evidence.test.ts`: the status proposed from the ratings, who may add, rate and
   remove evidence, file type and size checks, a change after assessment reopens it, and
   another firm sees neither the evidence nor its file.
+- `tests/self-assessment.test.ts`: a company user's assessment is flagged as a
+  self-assessment and confirmed by a reviewer's, it blocks approval as an open point, the
+  flag leaves earlier snapshot hashes alone, the self-assessment PDF stores nothing and is
+  audited, and the progress tracker's steps for a company user and a reviewer.
 
-The last seven, and the document tests in `tests/tenant-isolation.test.ts`, need a
-seeded database.
+The last eight, and the document tests in `tests/tenant-isolation.test.ts`, need a
+seeded database. The files run one after another (`--test-concurrency=1`): they share the
+seeded demo client, and in parallel their rolled-back transactions could deadlock.
 
 `npx tsx scripts/pdf-samples.ts <dir>` writes one sample PDF of each deliverable from
 the demo data (rolled back afterwards). The current samples are in
@@ -292,6 +297,26 @@ does not change the input hash or mark documents outdated.
 **Feedback.** A "Send feedback" button on every signed-in screen sends the message, the
 user's name and email and the page path to SenecAI's request inbox (`/demo-requests`),
 as a request whose topic starts with `Feedback:`.
+
+**Self-assessment and progress (decided 12 Dec 2026).** Company users assess obligations
+themselves on the obligation page (compliant / partial / gap, a rationale required for
+compliant). It is saved with `SystemObligation.selfAssessed` and audited as
+`obligation.selfAssessed`; it opens or closes roadmap actions like any assessment. A
+reviewer's assessment of the same obligation confirms it and clears the flag, and until then
+it is an open point: no gap assessment, roadmap or pack can be approved with a self-assessed
+obligation in it. So nothing reaches the client as *approved* without a named reviewer.
+Anyone with access to the client downloads the **self-assessment PDF**
+(`/clients/<id>/documents/self-assessment`, `renderSelfAssessment` in
+`services/documents.ts`): the gap assessment as it stands now, rendered on demand, with
+"Self-assessment · not reviewed" on the cover, footer and watermark. It is not a document
+version, never enters the review states, and is written to the audit log with its input hash.
+**"Where did I leave off?"** (the gold button on the client rail) opens
+`/clients/<id>/progress` (`services/progress.ts`): seven steps (company information, AI
+systems, system records, classification, evidence and assessment, roadmap owners and
+deadlines, the PDF), what is done in each, and a "Continue" button to the first open item.
+For a reviewer, an unconfirmed classification or self-assessment is still open and the last
+step is a released, current gap assessment; for a company user, the last step is a
+self-assessment PDF generated from the current records.
 
 **Password reset.** "Forgot your password?" on the sign-in page (`/forgot-password`) emails a
 link valid once and for 60 minutes (at most three requests per account per hour; the page

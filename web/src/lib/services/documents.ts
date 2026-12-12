@@ -69,9 +69,14 @@ export function openPoints(snap: Snapshot): string[] {
     for (const sys of snap.systems) {
       const open = sys.obligations.filter((o) => o.status === "NOT_ASSESSED").length;
       const recheck = sys.obligations.filter((o) => o.needsReassessment).length;
+      const self = sys.obligations.filter((o) => o.selfAssessed).length;
       if (open) points.push(`${sys.name}: ${open} obligation${open > 1 ? "s" : ""} not assessed.`);
       if (recheck) points.push(`${sys.name}: ${recheck} obligation${recheck > 1 ? "s" : ""} to re-assess.`);
+      if (self) points.push(`${sys.name}: ${self} self-assessed obligation${self > 1 ? "s" : ""} not yet confirmed by a reviewer.`);
     }
+    const company = snap.companyObligations ?? [];
+    const companySelf = company.filter((o) => o.selfAssessed).length;
+    if (companySelf) points.push(`Company-wide: ${companySelf} self-assessed obligation${companySelf > 1 ? "s" : ""} not yet confirmed by a reviewer.`);
   }
   return points;
 }
@@ -261,4 +266,65 @@ export async function readDocumentPdf(tx: Tx, role: MemberRole, clientId: string
   if (!doc) return null;
   const pdf = await store.get(tx, doc.id, doc.state);
   return pdf ? { doc, pdf } : null;
+}
+
+// ── Self-assessment PDF ───────────────────────────────────────────────────
+
+/**
+ * The gap assessment as the company sees it now, rendered on demand for anyone
+ * with access to the client, company users included (decided 12 Dec 2026).
+ * It is not a document version: nothing is stored, it never enters the review
+ * workflow, and every page says it is a self-assessment not reviewed by a
+ * specialist. Generating it is written to the audit log with the input hash,
+ * which also tells the progress tracker the report is up to date.
+ */
+export async function renderSelfAssessment(tx: Tx, actor: DocActor, clientId: string) {
+  const client = await tx.client.findUniqueOrThrow({
+    where: { id: clientId },
+    include: { organization: { select: { type: true, pilot: true } } },
+  });
+  if (!aiActApplies(client)) throw new ValidationError("The self-assessment is available once the applicability check finds that the AI Act applies.");
+  const rec = await loadClientRecord(tx, clientId);
+  const snapshot = buildSnapshot(rec, "GAP_ASSESSMENT");
+  const hash = inputHash(snapshot);
+  const narrative = await rulesDrafter.draft(snapshot);
+  const now = new Date();
+  const bytes = await renderDocumentPdf({
+    organizationType: client.organization.type,
+    pilot: client.pilot || client.organization.pilot,
+    kind: "GAP_ASSESSMENT",
+    version: 0,
+    state: "DRAFT",
+    snapshot,
+    narrative,
+    narrativeSource: rulesDrafter.source,
+    inputHash: hash,
+    createdAt: now,
+    createdByName: actor.userName,
+    reviewerName: null,
+    approvedAt: null,
+    releasedAt: null,
+    selfAssessment: { generatedByName: actor.userName },
+  });
+  await audit(tx, actor, {
+    entityType: "Client",
+    entityId: clientId,
+    action: SELF_ASSESSMENT_EVENT,
+    after: { kind: "GAP_ASSESSMENT", inputHash: hash, contentVersion: snapshot.contentVersion },
+  });
+  return { bytes, clientName: client.name, generatedAt: now };
+}
+
+export const SELF_ASSESSMENT_EVENT = "selfAssessment.generated";
+
+/** True when a self-assessment PDF was generated from the records as they stand now. */
+export async function selfAssessmentIsCurrent(tx: Tx, clientId: string) {
+  const last = await tx.auditEvent.findFirst({
+    where: { entityType: "Client", entityId: clientId, action: SELF_ASSESSMENT_EVENT },
+    orderBy: { at: "desc" },
+  });
+  const hash = (last?.after as { inputHash?: string } | null)?.inputHash;
+  if (!hash) return false;
+  const rec = await loadClientRecord(tx, clientId);
+  return currentHashes(rec, ["GAP_ASSESSMENT"]).get("GAP_ASSESSMENT") === hash;
 }

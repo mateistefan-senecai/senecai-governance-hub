@@ -259,9 +259,10 @@ export default async function ObligationPage({
           )}
         </Part>
 
-        <Part n={5} title="Assessment and reviewer rationale">
-          <div className="flex items-center gap-3">
+        <Part n={5} title={isReviewer ? "Assessment and reviewer rationale" : "Your assessment"} id="assessment">
+          <div className="flex flex-wrap items-center gap-3">
             <Tag tone={OBLIGATION_STATUS_TONE[so.status]}>{OBLIGATION_STATUS_LABEL[so.status]}</Tag>
+            {so.selfAssessed && so.status !== "NOT_ASSESSED" && <Tag tone="muted">Self-assessed · not yet confirmed by a reviewer</Tag>}
             {assessor && (
               <span className="text-[12px] text-muted">
                 by {assessor.name}, {formatDate(so.assessedAt)}
@@ -278,12 +279,18 @@ export default async function ObligationPage({
                   : proposal === "PARTIAL"
                     ? "Some evidence is on file, but not every expected item is rated sufficient."
                     : "No usable evidence on file yet."}{" "}
-                {isReviewer ? "Confirm or change it below." : "A reviewer confirms the status."}
+                {isReviewer ? "Confirm or change it below." : "Use it for your own assessment below; your reviewer confirms the status."}
               </span>
             </p>
           )}
-          {isReviewer && so.active ? (
+          {so.active && (
             <form action={assessObligationAction.bind(null, clientId, systemId, so.id)} className="mt-4 space-y-3 border-t border-hairline pt-4">
+              {!isReviewer && (
+                <p className="text-[12.5px] leading-relaxed text-muted">
+                  Assess for yourself whether the company meets this obligation. It is saved as a <strong className="text-ink">self-assessment</strong>:
+                  it feeds your roadmap and your self-assessment PDF straight away, and your reviewer confirms or changes it.
+                </p>
+              )}
               <fieldset className="flex flex-wrap gap-x-5 gap-y-1 text-[13px]">
                 <legend className="sr-only">Status</legend>
                 {(["COMPLIANT", "PARTIAL", "GAP"] as const).map((s) => (
@@ -302,7 +309,11 @@ export default async function ObligationPage({
               </fieldset>
               <label className="block text-[12.5px]">
                 <span className="font-semibold text-ink">Rationale</span>
-                <span className="block text-muted">Required to mark it compliant. Say what you relied on: the evidence above, the interview, or why no evidence is needed.</span>
+                <span className="block text-muted">
+                  {isReviewer
+                    ? "Required to mark it compliant. Say what you relied on: the evidence above, the interview, or why no evidence is needed."
+                    : "Required to mark it compliant. Say how the company meets it: the evidence above, how it works in practice, or what is still missing."}
+                </span>
                 <textarea
                   name="rationale"
                   rows={3}
@@ -311,11 +322,9 @@ export default async function ObligationPage({
                 />
               </label>
               <Button variant="primary" size="sm">
-                Save assessment
+                {isReviewer ? (so.selfAssessed && so.status !== "NOT_ASSESSED" ? "Confirm assessment" : "Save assessment") : "Save self-assessment"}
               </Button>
             </form>
-          ) : (
-            !isReviewer && <p className="mt-3 text-[12px] text-muted">A reviewer assesses each obligation.</p>
           )}
         </Part>
 

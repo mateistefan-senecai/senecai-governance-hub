@@ -8,7 +8,7 @@
     "build": "prisma migrate deploy && tsx scripts/content.ts publish && tsx prisma/seed.ts && next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test tests/*.test.ts",
+    "test": "tsx --test --test-concurrency=1 tests/*.test.ts",
     "content:validate": "tsx scripts/content.ts validate",
     "content:publish": "tsx scripts/content.ts publish",
     "postinstall": "prisma generate"

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { getCtx } from "@/lib/session";
 import { withTenant } from "@/lib/tenant";
-import { requireClient } from "@/lib/authz";
+import { canReview, requireClient } from "@/lib/authz";
+import { SelfAssessmentLink } from "@/components/self-assessment-link";
 import { getContentVersion } from "@/lib/content/current";
 import { readiness } from "@/lib/services/assessment";
 import { PageHeader } from "@/components/ui/page-header";
@@ -20,6 +21,7 @@ const FILTERS = [
   { id: "PARTIAL", label: "Partial" },
   { id: "COMPLIANT", label: "Compliant" },
   { id: "reassess", label: "To re-assess" },
+  { id: "self", label: "Self-assessed" },
 ] as const;
 
 /**
@@ -54,8 +56,17 @@ export default async function GapAssessmentPage({ params, searchParams }: PagePr
 
   const all = [...company, ...systems.flatMap((s) => s.systemObligations)];
   const count = (status: string) => all.filter((o) => o.status === status).length;
+  const isSelf = (o: (typeof all)[number]) => o.selfAssessed && o.status !== "NOT_ASSESSED";
+  const selfCount = all.filter(isSelf).length;
+  const isReviewer = canReview(ctx);
   const matches = (o: (typeof all)[number]) =>
-    filter === "all" ? true : filter === "reassess" ? o.needsReassessment : o.status === filter;
+    filter === "all"
+      ? true
+      : filter === "reassess"
+        ? o.needsReassessment
+        : filter === "self"
+          ? isSelf(o)
+          : o.status === filter;
   const def = (o: (typeof all)[number]) => bundles.get(o.contentVersion)?.obligations.find((d) => d.key === o.obligationKey);
   const base = `/clients/${clientId}`;
 
@@ -64,8 +75,17 @@ export default async function GapAssessmentPage({ params, searchParams }: PagePr
       <PageHeader
         crumb="Step 5 · Gap assessment"
         title="Gap assessment"
-        subtitle="Every obligation that applies to the client's AI systems, with its status. The evidence on file suggests a status; open an obligation to confirm it: compliant, partial or gap, with the reviewer's rationale. Gaps and partials become actions on the roadmap."
-        actions={<Button href={`${base}/documents#GAP_ASSESSMENT`}>Gap assessment PDF</Button>}
+        subtitle={
+          isReviewer
+            ? "Every obligation that applies to the client's AI systems, with its status. The evidence on file suggests a status; open an obligation to confirm it: compliant, partial or gap, with the reviewer's rationale. Self-assessments by the company wait for your confirmation. Gaps and partials become actions on the roadmap."
+            : "Every obligation that applies to your AI systems. Open one to assess it yourself: compliant, partial or gap, and why. Gaps and partials become actions on your roadmap. Download your self-assessment PDF at any time; your reviewer confirms each assessment for the reviewed version."
+        }
+        actions={
+          <div className="flex flex-wrap gap-2">
+            <SelfAssessmentLink clientId={clientId} variant={isReviewer ? "ghost" : "gold"} label="Self-assessment PDF" />
+            <Button href={`${base}/documents#GAP_ASSESSMENT`}>{isReviewer ? "Gap assessment PDF" : "Reviewed PDFs"}</Button>
+          </div>
+        }
       />
       <div className="flex flex-wrap items-end justify-end gap-10 border-b border-hairline bg-ground px-8 py-4">
         <StatTile label="Obligations" value={all.length} />
@@ -73,6 +93,7 @@ export default async function GapAssessmentPage({ params, searchParams }: PagePr
         <StatTile label="Gap" value={count("GAP")} />
         <StatTile label="Partial" value={count("PARTIAL")} />
         <StatTile label="Compliant" value={count("COMPLIANT")} />
+        {selfCount > 0 && <StatTile label="Self-assessed" value={selfCount} />}
         <div className="w-40">
           <p className="text-right font-narrow text-[10px] font-semibold uppercase tracking-micro-wide text-label">Readiness</p>
           <div className="mt-1.5">
@@ -166,6 +187,7 @@ export default async function GapAssessmentPage({ params, searchParams }: PagePr
                           <span className="text-[12.5px] text-body">{o.appliesFrom ? `From ${formatDate(o.appliesFrom)}` : "—"}</span>
                           <span className="md:text-right">
                             <Tag tone={OBLIGATION_STATUS_TONE[o.status]}>{OBLIGATION_STATUS_LABEL[o.status]}</Tag>
+                            {isSelf(o) && <span className="mt-1 block text-[11px] text-muted">Self-assessed</span>}
                           </span>
                         </Link>
                       </li>

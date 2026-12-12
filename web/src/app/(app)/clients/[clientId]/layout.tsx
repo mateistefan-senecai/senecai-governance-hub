@@ -28,6 +28,19 @@ export default async function ClientLayout({ children, params }: LayoutProps<"/c
           <p className="mt-1 font-display text-[17px] font-semibold leading-snug">{client.name}</p>
           {client.pilot && <p className="mt-1.5 inline-block rounded-full border border-gold-light/40 px-2 py-0.5 font-mono text-[10px] tracking-micro-wide text-gold-light">PILOT</p>}
         </div>
+        {/* Always computed fresh on the page it opens (a layout is not re-rendered on navigation). */}
+        <Link
+          href={`${base}/progress`}
+          className="group flex items-center justify-between gap-3 rounded-xl bg-gold px-3.5 py-3 text-white shadow-md transition-colors hover:bg-gold-hover"
+        >
+          <span>
+            <span className="block text-[13.5px] font-semibold">Where did I leave off?</span>
+            <span className="block text-[11.5px] text-white/80">See your progress and continue</span>
+          </span>
+          <span aria-hidden="true" className="text-[16px] transition-transform group-hover:translate-x-0.5">
+            →
+          </span>
+        </Link>
         <ClientNav
           items={[
             { href: `${base}/overview`, label: "Overview", hint: lockedHint ?? "Where the company stands", disabled: !client.applicability },

@@ -3,7 +3,7 @@
 import { getCtx, type Ctx } from "@/lib/session";
 import type { Tx } from "@/lib/tenant";
 import { withTenant } from "@/lib/tenant";
-import { assertReviewer, requireClient, requireSystem } from "@/lib/authz";
+import { assertReviewer, canReview, requireClient, requireSystem } from "@/lib/authz";
 import { getCurrentContent, getContentVersion } from "@/lib/content/current";
 import { audit } from "@/lib/services/audit";
 import {
@@ -170,13 +170,15 @@ export async function assessObligationAction(clientId: string, systemId: string,
   const ctx = await getCtx();
   const back = `/clients/${clientId}/systems/${systemId}/obligations/${obligationId}`;
   await run(back, async () => {
-    assertReviewer(ctx);
+    // A company user's assessment is a self-assessment: saved and used for the
+    // roadmap and the self-assessment PDF, confirmed later by a reviewer.
+    const selfAssessment = !canReview(ctx);
     await withTenant(ctx, async (tx) => {
       const so = await findObligation(tx, ctx, clientId, systemId, obligationId);
       const bundle = await getContentVersion(tx, so.contentVersion);
-      await assessObligation(tx, actor(ctx), so, str(form, "status") as ObligationStatus, str(form, "rationale"), bundle);
+      await assessObligation(tx, actor(ctx), so, str(form, "status") as ObligationStatus, str(form, "rationale"), bundle, { selfAssessment });
     });
-    return { notice: "Assessment saved." };
+    return { notice: selfAssessment ? "Self-assessment saved. Your reviewer will confirm it." : "Assessment saved." };
   });
 }
 

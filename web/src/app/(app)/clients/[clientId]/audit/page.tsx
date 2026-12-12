@@ -16,6 +16,8 @@ const ACTION_LABEL: Record<string, string> = {
   "classification.confirmed": "Classification confirmed",
   "classification.overridden": "Classification overridden",
   "obligation.assessed": "Obligation assessed",
+  "obligation.selfAssessed": "Obligation self-assessed by the company",
+  "selfAssessment.generated": "Self-assessment PDF generated",
   "obligation.owner": "Obligation owner set",
   "vendorDocument.status": "Vendor document status changed",
   "action.updated": "Roadmap action updated",
