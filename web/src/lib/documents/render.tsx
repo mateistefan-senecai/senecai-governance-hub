@@ -472,12 +472,12 @@ function SectionTitle({ kind }: { kind: DocumentKind }) {
   );
 }
 
-function Summary({ narrative, id }: { narrative: Narrative; id: string }) {
+function Summary({ narrative, id, title = "Summary" }: { narrative: Narrative; id: string; title?: string }) {
   const section = narrative.sections.find((x) => x.id === id);
   if (!section || !section.statements.length) return null;
   return (
     <View style={{ marginBottom: 14, padding: 10, backgroundColor: C.panel, borderLeftWidth: 2, borderLeftColor: C.bronze }}>
-      <Text style={[s.kicker, { marginBottom: 6 }]}>Summary</Text>
+      <Text style={[s.kicker, { marginBottom: 6 }]}>{title}</Text>
       {section.statements.map((st: Statement, i) => (
         <Bullet key={i} cite={st.citations.length ? st.citations.join("; ") : undefined}>
           <Rich text={st.text} />
@@ -598,6 +598,62 @@ function groupBy<T>(items: T[], key: (t: T) => string): Record<string, T[]> {
   return out;
 }
 
+function ClassificationDetail({ c }: { c: ClassificationSnap | null }) {
+  if (!c) return <Text style={s.muted}>Not classified yet.</Text>;
+  return (
+    <View>
+      <Strip
+        cells={[
+          { label: "Company role", value: c.outOfScope ? "Out of scope" : roleList(c.roles).replace(" & ", " + ") },
+          { label: "Risk class", value: RISK_LABEL[c.riskClass] ?? c.riskClass, note: riskNote(c), dark: c.riskClass === "HIGH_RISK" || c.riskClass === "PROHIBITED" },
+          { label: "Status", value: statusText(c), note: `v${c.version} · content ${c.contentVersion}${c.reviewedByName ? ` · ${c.reviewedByName}` : ""}` },
+        ]}
+      />
+      <ClassificationReasons c={c} />
+    </View>
+  );
+}
+
+/** The screens, override, reviewer points and legal reasoning of a classification. */
+function ClassificationReasons({ c }: { c: ClassificationSnap }) {
+  return (
+    <View>
+      <View style={{ marginTop: 10 }}>
+        <Spec rows={screens(c).map(([k, v]) => [k, k === "Prohibited practices" && c.prohibitedPractices.length ? <Text key="p" style={s.strong}>{v}</Text> : v])} />
+      </View>
+      {c.stale && <Text style={[s.cite, { marginTop: 6 }]}>The system record changed after this classification: it must be redone.</Text>}
+      {c.overrideReason && (
+        <View style={s.notice}>
+          <Text>
+            <Text style={{ fontWeight: 600 }}>Reviewer override</Text> (computed: {RISK_LABEL[c.computedRiskClass] ?? c.computedRiskClass}): {c.overrideReason}
+          </Text>
+        </View>
+      )}
+      {c.attention.length > 0 && (
+        <View style={{ marginTop: 10 }}>
+          <Text style={[s.kicker, { marginBottom: 5 }]}>Points for the reviewer</Text>
+          {c.attention.map((a, j) => (
+            <Bullet key={j}>{a}</Bullet>
+          ))}
+        </View>
+      )}
+      <View style={{ marginTop: 12 }}>
+        <Text style={[s.kicker, { marginBottom: 6 }]}>Legal reasoning</Text>
+        {Object.entries(groupBy(c.reasoning, (r) => r.ruleId.split(".")[0])).map(([screen, firings]) => (
+          <View key={screen} style={{ marginBottom: 6 }}>
+            <Label style={{ marginBottom: 3, color: C.ink }}>{SCREEN_OF[screen] ?? screen}</Label>
+            {firings.map((r, j) => (
+              <Bullet key={j} cite={r.citation}>
+                {r.rationale}
+              </Bullet>
+            ))}
+          </View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
 function ClassificationSection({ snap, narrative }: { snap: Snapshot; narrative: Narrative }) {
   return (
     <View>
@@ -608,51 +664,7 @@ function ClassificationSection({ snap, narrative }: { snap: Snapshot; narrative:
         return (
           <View key={i} break={i > 0} style={i === 0 ? { marginTop: 6 } : {}}>
             <SystemTitle sys={x} index={i} total={snap.systems.length} />
-            {!c ? (
-              <Text style={s.muted}>Not classified yet.</Text>
-            ) : (
-              <View>
-                <Strip
-                  cells={[
-                    { label: "Company role", value: c.outOfScope ? "Out of scope" : roleList(c.roles).replace(" & ", " + ") },
-                    { label: "Risk class", value: RISK_LABEL[c.riskClass] ?? c.riskClass, note: riskNote(c), dark: c.riskClass === "HIGH_RISK" || c.riskClass === "PROHIBITED" },
-                    { label: "Status", value: statusText(c), note: `v${c.version} · content ${c.contentVersion}${c.reviewedByName ? ` · ${c.reviewedByName}` : ""}` },
-                  ]}
-                />
-                <View style={{ marginTop: 10 }}>
-                  <Spec rows={screens(c).map(([k, v]) => [k, k === "Prohibited practices" && c.prohibitedPractices.length ? <Text key="p" style={s.strong}>{v}</Text> : v])} />
-                </View>
-                {c.stale && <Text style={[s.cite, { marginTop: 6 }]}>The system record changed after this classification: it must be redone.</Text>}
-                {c.overrideReason && (
-                  <View style={s.notice}>
-                    <Text>
-                      <Text style={{ fontWeight: 600 }}>Reviewer override</Text> (computed: {RISK_LABEL[c.computedRiskClass] ?? c.computedRiskClass}): {c.overrideReason}
-                    </Text>
-                  </View>
-                )}
-                {c.attention.length > 0 && (
-                  <View style={{ marginTop: 10 }}>
-                    <Text style={[s.kicker, { marginBottom: 5 }]}>Points for the reviewer</Text>
-                    {c.attention.map((a, j) => (
-                      <Bullet key={j}>{a}</Bullet>
-                    ))}
-                  </View>
-                )}
-                <View style={{ marginTop: 12 }}>
-                  <Text style={[s.kicker, { marginBottom: 6 }]}>Legal reasoning</Text>
-                  {Object.entries(groupBy(c.reasoning, (r) => r.ruleId.split(".")[0])).map(([screen, firings]) => (
-                    <View key={screen} style={{ marginBottom: 6 }}>
-                      <Label style={{ marginBottom: 3, color: C.ink }}>{SCREEN_OF[screen] ?? screen}</Label>
-                      {firings.map((r, j) => (
-                        <Bullet key={j} cite={r.citation}>
-                          {r.rationale}
-                        </Bullet>
-                      ))}
-                    </View>
-                  ))}
-                </View>
-              </View>
-            )}
+            <ClassificationDetail c={c} />
           </View>
         );
       })}
@@ -764,6 +776,51 @@ function AssessmentTable({ list }: { list: ObligationSnap[] }) {
   );
 }
 
+/** Evidence expected and on file per obligation; without scopes, one column fewer (a single system's chapter). */
+function EvidenceTable({ rows }: { rows: { scope?: string; o: ObligationSnap }[] }) {
+  const scoped = rows.some((r) => r.scope);
+  return (
+    <Table
+      cols={[
+        ...(scoped ? [{ title: "Scope", width: "20%" }] : []),
+        { title: "Article", width: "13%" },
+        { title: "Evidence expected · on file", width: scoped ? "55%" : "75%" },
+        { title: "Provided", width: "12%" },
+      ]}
+      rows={rows.map(({ scope, o }) => [
+        ...(scoped ? [scope ?? ""] : []),
+        <Text key="a" style={s.cite}>{o.article}</Text>,
+        <View key="e">
+          {[...o.evidenceExpected, ...(o.evidence?.some((x) => !o.evidenceExpected.includes(x.requirement)) ? ["Other"] : [])].map((e, j) => {
+            const items = (o.evidence ?? []).filter((x) => x.requirement === e);
+            return (
+              <View key={j}>
+                <Bullet>
+                  <Text style={s.strong}>{e}</Text>
+                </Bullet>
+                {items.length === 0 ? (
+                  <Text style={[s.muted, { marginLeft: 10, marginBottom: 2 }]}>Nothing on file</Text>
+                ) : (
+                  items.map((x, k) => (
+                    <Text key={k} style={{ marginLeft: 10, marginBottom: 2 }}>
+                      {x.title} ({x.kind === "FILE" ? "file" : x.kind === "LINK" ? "link" : "note"}, {date(x.addedAt)}) ·{" "}
+                      {x.quality ? x.quality.charAt(0) + x.quality.slice(1).toLowerCase() : "not yet rated"}
+                    </Text>
+                  ))
+                )}
+              </View>
+            );
+          })}
+        </View>,
+        (() => {
+          const ok = o.evidenceExpected.filter((r) => (o.evidence ?? []).some((x) => x.requirement === r && x.quality !== "INSUFFICIENT")).length;
+          return `${ok} of ${o.evidenceExpected.length}`;
+        })(),
+      ])}
+    />
+  );
+}
+
 function GapSection({ snap, narrative }: { snap: Snapshot; narrative: Narrative }) {
   const company = snap.companyObligations ?? [];
   const all = [...company, ...snap.systems.flatMap((x) => x.obligations)];
@@ -804,46 +861,11 @@ function GapSection({ snap, narrative }: { snap: Snapshot; narrative: Narrative 
           For each obligation, the evidence the legal content expects and what the company has provided in Actum, with the
           reviewer&apos;s rating. The files themselves stay in Actum.
         </Text>
-        <Table
-          cols={[
-            { title: "Scope", width: "20%" },
-            { title: "Article", width: "13%" },
-            { title: "Evidence expected · on file", width: "55%" },
-            { title: "Provided", width: "12%" },
-          ]}
+        <EvidenceTable
           rows={[
             ...company.map((o) => ({ scope: "Company-wide", o })),
             ...snap.systems.flatMap((x, i) => x.obligations.map((o) => ({ scope: `${sysId(i)} · ${x.name}`, o }))),
-          ].map(({ scope, o }) => [
-            scope,
-            <Text key="a" style={s.cite}>{o.article}</Text>,
-            <View key="e">
-              {[...o.evidenceExpected, ...(o.evidence?.some((x) => !o.evidenceExpected.includes(x.requirement)) ? ["Other"] : [])].map((e, j) => {
-                const items = (o.evidence ?? []).filter((x) => x.requirement === e);
-                return (
-                  <View key={j}>
-                    <Bullet>
-                      <Text style={s.strong}>{e}</Text>
-                    </Bullet>
-                    {items.length === 0 ? (
-                      <Text style={[s.muted, { marginLeft: 10, marginBottom: 2 }]}>Nothing on file</Text>
-                    ) : (
-                      items.map((x, k) => (
-                        <Text key={k} style={{ marginLeft: 10, marginBottom: 2 }}>
-                          {x.title} ({x.kind === "FILE" ? "file" : x.kind === "LINK" ? "link" : "note"}, {date(x.addedAt)}) ·{" "}
-                          {x.quality ? x.quality.charAt(0) + x.quality.slice(1).toLowerCase() : "not yet rated"}
-                        </Text>
-                      ))
-                    )}
-                  </View>
-                );
-              })}
-            </View>,
-            (() => {
-              const ok = o.evidenceExpected.filter((r) => (o.evidence ?? []).some((x) => x.requirement === r && x.quality !== "INSUFFICIENT")).length;
-              return `${ok} of ${o.evidenceExpected.length}`;
-            })(),
-          ])}
+          ]}
         />
       </View>
     </View>
@@ -942,12 +964,184 @@ const SECTION: Record<Exclude<DocumentKind, "PACK">, (p: { snap: Snapshot; narra
   ROADMAP: RoadmapSection,
 };
 
+// ── Combined pack ─────────────────────────────────────────────────────────
+//
+// The pack is not the five deliverables one after another (which printed every
+// system five times; changed 12 Dec 2026). It lists the systems once in an
+// overview, then gives each system one chapter: its record, its risk
+// classification, and its obligations with their assessment and evidence.
+// Company-wide obligations come once in the overview; the phased roadmap,
+// which plans across systems, closes the pack.
+
+/** Obligations with their assessment in one table: what applies, to whom, from when, and where the company stands. */
+function ObligationAssessmentTable({ list }: { list: ObligationSnap[] }) {
+  return (
+    <Table
+      cols={[
+        { title: "Article", width: "11%" },
+        { title: "Obligation · why it applies", width: "35%" },
+        { title: "Party · from", width: "15%" },
+        { title: "Status", width: "16%" },
+        { title: "Rationale", width: "23%" },
+      ]}
+      rows={list.map((o) => [
+        <Text key="a" style={s.cite}>{o.article}</Text>,
+        <View key="o">
+          <Text style={s.strong}>{o.title}</Text>
+          <Text>{o.summary}</Text>
+          <Text style={[s.muted, { marginTop: 2, fontSize: 7 }]}>{o.appliesBecause}</Text>
+        </View>,
+        <View key="d">
+          <Text>{PARTY(o.party)}</Text>
+          <Text style={s.strong}>{date(o.appliesFrom)}</Text>
+          {o.dateProvision ? <Text style={s.cite}>{o.dateProvision}</Text> : null}
+        </View>,
+        <View key="s">
+          <StatusChip status={o.status} />
+          {o.selfAssessed ? <Text style={[s.cite, { marginTop: 2 }]}>Self-assessed</Text> : null}
+          {o.needsReassessment ? <Text style={[s.cite, { marginTop: 2 }]}>To re-assess</Text> : null}
+        </View>,
+        <View key="r">
+          <Text>{o.statusRationale ?? (o.status === "NOT_ASSESSED" ? "Not yet assessed." : "—")}</Text>
+          {o.assessedByName ? <Text style={[s.muted, { fontSize: 6.8 }]}>{o.assessedByName} · {date(o.assessedAt)}</Text> : null}
+        </View>,
+      ])}
+    />
+  );
+}
+
+function PartTitle({ kicker, title, note }: { kicker: string; title: string; note?: string }) {
+  return (
+    <View style={{ marginBottom: 12 }} minPresenceAhead={160}>
+      <Text style={s.kicker}>{kicker}</Text>
+      <Text style={[s.h2, { fontSize: 22 }]}>{title}</Text>
+      {note ? <Text style={[s.muted, { marginTop: 3 }]}>{note}</Text> : null}
+    </View>
+  );
+}
+
+function SubHeading({ children, note }: { children: ReactNode; note?: ReactNode }) {
+  return (
+    <View style={{ marginTop: 16, marginBottom: 6 }} minPresenceAhead={150}>
+      <View style={{ borderBottomWidth: 0.6, borderBottomColor: C.rule, paddingBottom: 3 }}>
+        <Text style={s.h3}>{children}</Text>
+      </View>
+      {note ? <Text style={[s.muted, { marginTop: 4 }]}>{note}</Text> : null}
+    </View>
+  );
+}
+
+function PackOverview({ snap, narrative }: { snap: Snapshot; narrative: Narrative }) {
+  const company = snap.companyObligations ?? [];
+  const all = [...company, ...snap.systems.flatMap((x) => x.obligations)];
+  const n = (st: string) => all.filter((o) => o.status === st).length;
+  const open = (snap.actions ?? []).filter((a) => a.status !== "DONE");
+  return (
+    <View>
+      <PartTitle kicker="Part 1 · Arts. 3, 4 and 26" title="Overview" note="Every AI system the company builds, buys or embeds, listed once. Each has its own chapter in Part 2." />
+      <Strip
+        cells={[
+          { label: "AI systems", value: String(snap.systems.length), dark: true },
+          { label: "High-risk", value: String(snap.systems.filter((x) => x.classification?.riskClass === "HIGH_RISK").length) },
+          { label: "Obligations", value: String(all.length) },
+          { label: "Readiness", value: snap.overallReadiness == null ? "—" : `${snap.overallReadiness}%`, note: "compliant = 1, partial = 0.5" },
+          { label: "Gap · partial", value: `${n("GAP")} · ${n("PARTIAL")}` },
+          { label: "Open actions", value: String(open.length) },
+        ]}
+      />
+      <View style={{ marginTop: 14 }}>
+        {snap.systems.length === 0 ? (
+          <Text style={s.muted}>No AI systems are recorded.</Text>
+        ) : (
+          <Table
+            cols={[
+              { title: "ID", width: "10%" },
+              { title: "AI system", width: "26%" },
+              { title: "Owner", width: "16%" },
+              { title: "Company role", width: "17%" },
+              { title: "Risk class", width: "19%" },
+              { title: "Readiness", width: "12%" },
+            ]}
+            rows={snap.systems.map((x, i) => [
+              <Text key="i" style={s.cite}>{sysId(i)}</Text>,
+              <Text key="n" style={s.strong}>{x.name}</Text>,
+              x.ownerName,
+              x.classification ? roleList(x.classification.roles) : "—",
+              x.classification ? `${RISK_LABEL[x.classification.riskClass] ?? x.classification.riskClass}${x.classification.status === "PRELIMINARY" ? " (prelim.)" : ""}` : "Not classified",
+              x.readiness == null ? "—" : `${x.readiness}%`,
+            ])}
+          />
+        )}
+      </View>
+      <View style={{ marginTop: 14 }}>
+        {MODULE_KINDS.map((k) => (
+          <Summary key={k} narrative={narrative} id={k} title={narrative.sections.find((x) => x.id === k)?.heading} />
+        ))}
+      </View>
+      {company.length > 0 && (
+        <View break>
+          <SubHeading note="Duties of the company as a whole, listed once rather than for each system.">Company-wide obligations</SubHeading>
+          <ObligationAssessmentTable list={company} />
+          {company.some((o) => o.evidenceExpected.length) && (
+            <View style={{ marginTop: 10 }}>
+              <Text style={[s.kicker, { marginBottom: 5 }]}>Evidence expected and on file</Text>
+              <EvidenceTable rows={company.map((o) => ({ o }))} />
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function SystemChapter({ sys, index, total }: { sys: SystemSnap; index: number; total: number }) {
+  const c = sys.classification;
+  return (
+    <View>
+      {index === 0 && <PartTitle kicker="Part 2 · Arts. 5 to 27, 43, 47 to 50, 72, 73; Annexes I and III" title="AI systems" note="One chapter per system: its record, its risk classification, and its obligations with their assessment." />}
+      <SystemTitle sys={sys} index={index} total={total} />
+      <SubHeading>1 · System details</SubHeading>
+      <SystemRecord sys={sys} />
+      <SubHeading>2 · Risk classification</SubHeading>
+      {c ? <ClassificationReasons c={c} /> : <Text style={s.muted}>Not classified yet: obligations follow once it is.</Text>}
+      {c && (
+        <View>
+          <SubHeading note={`Readiness: ${sys.readiness == null ? "not yet assessed" : `${sys.readiness}%`}${c.stale ? " · The system record changed after classification: this mapping may change." : ""}`}>
+            3 · Obligations and assessment
+          </SubHeading>
+          {sys.obligations.length === 0 ? (
+            <Text style={s.muted}>No obligations follow from this classification.</Text>
+          ) : (
+            <View>
+              <ObligationAssessmentTable list={sys.obligations} />
+              {sys.obligations.some((o) => o.evidenceExpected.length) && (
+                <View style={{ marginTop: 10 }}>
+                  <Text style={[s.kicker, { marginBottom: 5 }]}>Evidence expected and on file</Text>
+                  <EvidenceTable rows={sys.obligations.map((o) => ({ o }))} />
+                </View>
+              )}
+            </View>
+          )}
+        </View>
+      )}
+    </View>
+  );
+}
+
 // ── Document ──────────────────────────────────────────────────────────────
+
+/** The pages of the pack: overview, one per system, roadmap. */
+function packPages(snap: Snapshot, narrative: Narrative): { key: string; title: string; body: ReactNode }[] {
+  return [
+    { key: "overview", title: "Combined pack · overview", body: <PackOverview snap={snap} narrative={narrative} /> },
+    ...snap.systems.map((x, i) => ({ key: `sys-${i}`, title: `${sysId(i)} · ${x.name}`, body: <SystemChapter sys={x} index={i} total={snap.systems.length} /> })),
+    { key: "roadmap", title: "Compliance roadmap", body: <RoadmapSection snap={snap} narrative={narrative} /> },
+  ];
+}
 
 function DeliverablePdf({ input }: { input: RenderInput }) {
   const { snapshot: snap, narrative } = input;
   const def = KIND_BY_ID.get(input.kind)!;
-  const kinds = input.kind === "PACK" ? MODULE_KINDS : [input.kind as Exclude<DocumentKind, "PACK">];
   const self = input.selfAssessment;
   const approved = !self && (input.state === "APPROVED" || input.state === "RELEASED");
   const title = `${self ? "Self-assessment · " : ""}${def.title} · ${snap.client.name}`;
@@ -981,25 +1175,20 @@ function DeliverablePdf({ input }: { input: RenderInput }) {
           <Cover input={input} />
         </View>
       </Page>
-      {kinds.map((k) => {
-        const Section = SECTION[k];
-        return (
-          <Page key={k} size="A4" style={s.page} wrap>
-            {watermark}
-            {pilotBand}
-            <View style={s.top} fixed>
-              <BrandMark input={input} height={22} />
-              <Text style={s.topMeta}>
-                {KIND_BY_ID.get(k)!.title} · {snap.client.name} · {self ? "self-assessment" : `v${input.version}`}
-              </Text>
-            </View>
-            {footer}
-            <View style={s.body}>
-              <Section snap={snap} narrative={narrative} />
-            </View>
-          </Page>
-        );
-      })}
+      {(input.kind === "PACK" ? packPages(snap, narrative) : [{ key: input.kind, title: def.title, body: SECTION[input.kind as Exclude<DocumentKind, "PACK">]({ snap, narrative }) }]).map((p) => (
+        <Page key={p.key} size="A4" style={s.page} wrap>
+          {watermark}
+          {pilotBand}
+          <View style={s.top} fixed>
+            <BrandMark input={input} height={22} />
+            <Text style={s.topMeta}>
+              {p.title} · {snap.client.name} · {self ? "self-assessment" : `v${input.version}`}
+            </Text>
+          </View>
+          {footer}
+          <View style={s.body}>{p.body}</View>
+        </Page>
+      ))}
     </Document>
   );
 }
