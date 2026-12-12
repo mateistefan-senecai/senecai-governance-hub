@@ -59,7 +59,8 @@ export const DOCUMENT_KINDS: KindDef[] = [
     title: "Combined pack",
     step: "All steps",
     provisions: "Arts. 3 to 27, 43, 47 to 50, 72, 73; Annexes I and III",
-    description: "The AI inventory, risk classification, obligation mapping, gap assessment and compliance roadmap in one PDF, under one cover and one review.",
+    description:
+      "All five deliverables in one PDF, under one cover and one review, organised by AI system: an overview lists every system once, then each system has one chapter with its record, risk classification, and obligations with their assessment and evidence. The roadmap closes the pack.",
   },
 ];
 
