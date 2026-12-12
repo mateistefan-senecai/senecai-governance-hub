@@ -6,8 +6,8 @@
 
 import type { Tx } from "@/lib/tenant";
 import type { AiSystem, Autonomy, Client, Prisma, Stage, SystemOrigin, UseType } from "@/generated/prisma/client";
-import { evaluate, pruneAnswers } from "@/lib/content/engine";
-import type { Answers, ContentBundle } from "@/lib/content/types";
+import { allQuestions, evaluate, missingAnswers, pruneAnswers } from "@/lib/content/engine";
+import type { Answers, ContentBundle, Firing, Questionnaire } from "@/lib/content/types";
 import { audit, type Actor } from "./audit";
 import { ValidationError } from "./classification";
 import { refreshDocuments } from "@/lib/documents/freshness";
@@ -32,12 +32,17 @@ export type SystemInput = {
   capabilities: string[];
   /** Description when "other" is ticked in capabilities. */
   capabilitiesOther: string | null;
+  /** Descriptive (no rule reads them): who uses it, "someone else" affected, product link. */
+  usedBy: string[];
+  usedByOther: string | null;
+  affectedOther: string | null;
+  productUrl: string | null;
 };
 
 /** Edits to these fields change what the system legally is. */
 const RECLASSIFY_FIELDS = [
   "purpose", "origin", "supplier", "deploymentContext", "useType", "autonomy", "affectedPersons",
-  "stage", "areas", "affectedGroups", "capabilities", "capabilitiesOther",
+  "stage", "areas", "affectedGroups", "affectedOther", "capabilities", "capabilitiesOther",
 ] as const;
 
 export function assertSystemInput(input: SystemInput) {
@@ -50,6 +55,9 @@ export function assertSystemInput(input: SystemInput) {
   if (input.capabilities.includes("other") && !input.capabilitiesOther) {
     throw new ValidationError("Describe what else the system does.");
   }
+  if (input.affectedGroups.includes("other") && !input.affectedOther) throw new ValidationError("Describe who else is affected.");
+  if (input.usedBy.includes("other") && !input.usedByOther) throw new ValidationError("Describe who else uses the system.");
+  if (input.productUrl && !/^https?:\/\/\S+$/i.test(input.productUrl)) throw new ValidationError("The product link must start with https://.");
 }
 
 export async function createSystem(tx: Tx, actor: Actor, client: Client, input: SystemInput) {
@@ -114,14 +122,47 @@ export function aiActApplies(client: Pick<Client, "applicability">): boolean {
   return findings.some((f) => f.regulation === "AI_ACT" && f.applies === "yes");
 }
 
+/**
+ * Stored on the client: `findings` lists every law checked so far (the AI Act
+ * from the applicability check, the others from the optional other-laws
+ * check), `reasoning` is the AI Act check's, and the other-laws check keeps its
+ * own part so that re-running one check leaves the other's result in place.
+ */
+export type ApplicabilityResult = {
+  findings: Finding[];
+  reasoning: Firing[];
+  otherFindings?: Finding[];
+  otherReasoning?: Firing[];
+  otherLawsAt?: string;
+  otherLawsContentVersion?: string;
+};
+
+export function applicabilityResult(client: Pick<Client, "applicability">): ApplicabilityResult | null {
+  return (client.applicability as ApplicabilityResult | null) ?? null;
+}
+
+/** Answers of the given questionnaire's questions, from the company profile. */
+function profileAnswersOf(profile: Answers, q: Questionnaire | undefined): Answers {
+  const ids = new Set(q ? allQuestions(q).map((x) => x.id) : []);
+  return Object.fromEntries(Object.entries(profile).filter(([k]) => ids.has(k)));
+}
+
 export async function runApplicability(tx: Tx, actor: Actor, client: Client, raw: Answers, bundle: ContentBundle) {
   const answers = pruneAnswers(bundle.applicability, raw);
   const { outputs, reasoning } = evaluate(bundle.applicability, answers);
-  const applicability = { findings: outputs.findings, reasoning } as Prisma.InputJsonObject;
+  const prev = applicabilityResult(client);
+  const own = outputs.findings as Finding[];
+  const ownIds = new Set(own.map((f) => f.regulation));
+  // The other-laws result stays; findings of older versions, where the
+  // applicability check also covered other laws, stay until that check runs.
+  const kept = prev?.otherFindings ?? (prev?.findings ?? []).filter((f) => !ownIds.has(f.regulation));
+  const result: ApplicabilityResult = { ...prev, findings: [...own, ...kept], reasoning };
+  const applicability = result as unknown as Prisma.InputJsonObject;
+  const profile = { ...profileAnswersOf((client.profile as Answers | null) ?? {}, bundle.otherLaws), ...answers };
   const updated = await tx.client.update({
     where: { id: client.id },
     data: {
-      profile: answers,
+      profile,
       applicability,
       applicabilityContentVersion: bundle.version,
       applicabilityAt: new Date(),
@@ -135,5 +176,40 @@ export async function runApplicability(tx: Tx, actor: Actor, client: Client, raw
     after: applicability,
   });
   await refreshDocuments(tx, actor, client.id, "applicability check re-run");
+  return updated;
+}
+
+/** The optional check of other EU laws (draft 9): reads the company answers, keeps the AI Act result. */
+export async function runOtherLaws(tx: Tx, actor: Actor, client: Client, raw: Answers, bundle: ContentBundle) {
+  if (!bundle.otherLaws) throw new ValidationError("This content version has no check of other laws.");
+  const prev = applicabilityResult(client);
+  if (!prev) throw new ValidationError("Fill in the company information first.");
+  const profile = (client.profile as Answers | null) ?? {};
+  const answers = pruneAnswers(bundle.otherLaws, raw);
+  const missing = missingAnswers(bundle.otherLaws, answers);
+  if (missing.length) throw new ValidationError(`Answer every question first (${missing.length} left).`);
+  const { outputs, reasoning } = evaluate(bundle.otherLaws, answers, profileAnswersOf(profile, bundle.applicability));
+  const other = outputs.findings as Finding[];
+  const result: ApplicabilityResult = {
+    ...prev,
+    findings: [...prev.findings.filter((f) => f.regulation === "AI_ACT"), ...other],
+    otherFindings: other,
+    otherReasoning: reasoning,
+    otherLawsAt: new Date().toISOString(),
+    otherLawsContentVersion: bundle.version,
+  };
+  const applicability = result as unknown as Prisma.InputJsonObject;
+  const updated = await tx.client.update({
+    where: { id: client.id },
+    data: { profile: { ...profile, ...answers }, applicability },
+  });
+  await audit(tx, actor, {
+    entityType: "Client",
+    entityId: client.id,
+    action: "otherLaws.run",
+    before: client.applicability ?? undefined,
+    after: applicability,
+  });
+  await refreshDocuments(tx, actor, client.id, "other laws checked");
   return updated;
 }

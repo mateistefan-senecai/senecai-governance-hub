@@ -12,7 +12,7 @@ import { withTenant, withUser, type Tx } from "../src/lib/tenant";
 import type { Answers } from "../src/lib/content/types";
 import { loadBundleFromDisk } from "../src/lib/content/load";
 import { overrideClassification, submitClassification, ValidationError } from "../src/lib/services/classification";
-import { updateSystem, type SystemInput } from "../src/lib/services/inventory";
+import { applicabilityResult, runApplicability, runOtherLaws, updateSystem, type SystemInput } from "../src/lib/services/inventory";
 import { assessObligation } from "../src/lib/services/assessment";
 import type { Actor } from "../src/lib/services/audit";
 
@@ -39,6 +39,7 @@ const input = (s: SystemInput & Record<string, unknown>): SystemInput => ({
   origin: s.origin, supplier: s.supplier, dataCategories: s.dataCategories, deploymentContext: s.deploymentContext,
   useType: s.useType, autonomy: s.autonomy, stage: s.stage, affectedPersons: s.affectedPersons,
   areas: s.areas, affectedGroups: s.affectedGroups, capabilities: s.capabilities, capabilitiesOther: s.capabilitiesOther,
+  usedBy: s.usedBy, usedByOther: s.usedByOther, affectedOther: s.affectedOther, productUrl: s.productUrl,
 });
 
 after(() => prisma.$disconnect());
@@ -167,4 +168,23 @@ test("confirming a classification notifies the client; the email is skipped with
     tx.notification.count({ where: { title: { contains: "CV Screening Assistant" } } }),
   );
   assert.equal(leaked, 0);
+});
+
+test("the other-laws check and the AI Act check keep each other's result, and share the company profile", async () => {
+  await scenario(async (tx, actor) => {
+    const client = await tx.client.findFirstOrThrow({ where: { name: "NovaBank Retail SRL" } });
+    const company = client.profile as Answers;
+    const checked = await runOtherLaws(tx, actor, client, { "data.personal": true, "reg.nis2Sectors": [], "reg.financialEntity": false, "reg.digitalProducts": true, "reg.connectedData": false }, bundle);
+    let r = applicabilityResult(checked)!;
+    assert.deepEqual(r.findings.map((f) => f.regulation), ["AI_ACT", "GDPR", "CRA"]);
+    assert.deepEqual(r.otherFindings!.map((f) => f.regulation), ["GDPR", "CRA"]);
+    // Re-running the AI Act check keeps the other laws and their answers.
+    const rerun = await runApplicability(tx, actor, checked, { ...company, "co.size": "medium" }, bundle);
+    r = applicabilityResult(rerun)!;
+    assert.deepEqual(r.findings.map((f) => f.regulation), ["AI_ACT", "GDPR", "CRA"]);
+    assert.equal((rerun.profile as Answers)["reg.digitalProducts"], true);
+    assert.equal((rerun.profile as Answers)["co.size"], "medium");
+    // Missing answers are refused.
+    await assert.rejects(runOtherLaws(tx, actor, rerun, { "data.personal": true }, bundle), ValidationError);
+  });
 });

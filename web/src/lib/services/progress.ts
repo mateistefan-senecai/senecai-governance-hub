@@ -75,8 +75,8 @@ export async function loadProgress(tx: Tx, clientId: string, isReviewer: boolean
   // 1. Company information: the applicability check.
   drafts.push({
     id: "company",
-    title: "Company information",
-    description: "The applicability check: where the company is, its sector and how it uses AI.",
+    title: "About the company",
+    description: "Where the company is, its sectors and how it uses AI: whether the AI Act applies.",
     href: `${base}/applicability`,
     done: client.applicability ? 1 : 0,
     total: 1,
@@ -156,7 +156,7 @@ export async function loadProgress(tx: Tx, clientId: string, isReviewer: boolean
     bundles.get(o.contentVersion)?.obligations.find((d) => d.key === o.obligationKey)?.article ?? o.obligationKey;
   drafts.push({
     id: "assessment",
-    title: "Evidence and assessment",
+    title: "Evidence & gap assessment",
     description: "For each obligation: the evidence on file, then compliant, partial or gap, and why.",
     href: `${base}/gap-assessment`,
     done: obligations.filter((o) => !isOpen(o)).length,

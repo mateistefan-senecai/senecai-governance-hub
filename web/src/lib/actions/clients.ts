@@ -6,7 +6,7 @@ import { assertAdmin, requireClient } from "@/lib/authz";
 import { getCurrentContent } from "@/lib/content/current";
 import { audit } from "@/lib/services/audit";
 import { ValidationError } from "@/lib/services/classification";
-import { runApplicability } from "@/lib/services/inventory";
+import { runApplicability, runOtherLaws } from "@/lib/services/inventory";
 import { deleteClient, renameClient } from "@/lib/services/clients";
 import { receivesDemoRequests } from "@/lib/services/demo-requests";
 import { actor, parseAnswers, run, str } from "./run";
@@ -37,7 +37,19 @@ export async function submitApplicability(clientId: string, form: FormData) {
       const client = await requireClient(tx, ctx, clientId);
       await runApplicability(tx, actor(ctx), client, answers, await getCurrentContent(tx));
     });
-    return { notice: "Applicability check saved." };
+    return { notice: "Company information saved." };
+  });
+}
+
+export async function submitOtherLaws(clientId: string, form: FormData) {
+  const ctx = await getCtx();
+  await run(`/clients/${clientId}/other-laws`, async () => {
+    const answers = parseAnswers(form);
+    await withTenant(ctx, async (tx) => {
+      const client = await requireClient(tx, ctx, clientId);
+      await runOtherLaws(tx, actor(ctx), client, answers, await getCurrentContent(tx));
+    });
+    return { notice: "Saved. The result is on the right." };
   });
 }
 

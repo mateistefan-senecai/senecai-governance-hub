@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-type Item = { href: string; label: string; hint?: string; disabled?: boolean };
+type Item = { href: string; label: string; hint?: string; disabled?: boolean; /** The central step, set apart from the others. */ primary?: boolean };
 
 /** Client navigation on the dark rail. */
 export function ClientNav({ items }: { items: Item[] }) {
@@ -29,10 +29,10 @@ export function ClientNav({ items }: { items: Item[] }) {
             href={item.href}
             aria-current={active ? "page" : undefined}
             className={`flex items-start gap-3 rounded-[10px] px-3 py-2.5 text-[13.5px] transition-colors ${
-              active ? "bg-rail-text text-ink" : "text-rail-text hover:bg-white/5"
+              active ? "bg-rail-text text-ink" : item.primary ? "bg-white/10 text-rail-text ring-1 ring-gold-light/40 hover:bg-white/15" : "text-rail-text hover:bg-white/5"
             }`}
           >
-            <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${active ? "bg-gold" : "bg-rail-muted/50"}`} />
+            <span aria-hidden="true" className={`mt-1.5 size-2 shrink-0 rounded-full ${active || item.primary ? "bg-gold" : "bg-rail-muted/50"}`} />
             <span>
               <span className={active ? "font-semibold" : undefined}>{item.label}</span>
               {item.hint && (

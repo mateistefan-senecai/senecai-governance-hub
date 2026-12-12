@@ -3,7 +3,9 @@ import { withTenant } from "@/lib/tenant";
 import { requireClient } from "@/lib/authz";
 import { createSystemAction } from "@/lib/actions/systems";
 import { PageHeader } from "@/components/ui/page-header";
-import { SystemForm } from "@/components/system-form";
+import { NewSystemForm } from "@/components/new-system-form";
+import { prefillSystemAction } from "@/lib/actions/prefill";
+import { prefillConfigured } from "@/lib/prefill/claude";
 import { getCurrentContent } from "@/lib/content/current";
 import { suggestedAreas, systemFormFacts } from "@/lib/content/facts";
 import type { Answers } from "@/lib/content/types";
@@ -19,9 +21,10 @@ export default async function NewSystemPage({ params }: PageProps<"/clients/[cli
     <>
       <PageHeader crumb="Step 1 · AI inventory" title="Add an AI system" subtitle="Record the system first; classification follows right after." />
       <div className="p-8">
-        <SystemForm
+        <NewSystemForm
           action={createSystemAction.bind(null, client.id)}
-          submitLabel="Add and classify →"
+          prefillAction={prefillSystemAction.bind(null, client.id)}
+          prefillEnabled={prefillConfigured()}
           cancelHref={`/clients/${client.id}/inventory`}
           facts={systemFormFacts(content.classification)}
           suggestedAreas={suggestedAreas(content.applicability, client.profile as Answers | null)}

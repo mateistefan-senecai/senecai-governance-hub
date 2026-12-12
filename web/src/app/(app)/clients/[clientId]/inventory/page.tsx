@@ -13,7 +13,7 @@ import { StatTile } from "@/components/ui/stat-tile";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { getContentVersion } from "@/lib/content/current";
 import { completeness, percent } from "@/lib/services/evidence";
-import { CLASSIFICATION_STATUS_LABEL, ORIGIN_LABEL, RISK_LABEL, RISK_TONE, roleList } from "@/lib/labels";
+import { CLASSIFICATION_STATUS_LABEL, ORIGIN_LABEL, RISK_LABEL, RISK_TONE, obligationCount, roleList } from "@/lib/labels";
 
 export default async function InventoryPage({ params }: PageProps<"/clients/[clientId]/inventory">) {
   const { clientId } = await params;
@@ -58,6 +58,8 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
   const awaitingReview = systems.filter((s) => s.classifications[0]?.status === "PRELIMINARY").length;
   const allObligations = [...company, ...systems.flatMap((s) => s.systemObligations)];
   const open = allObligations.filter((o) => o.active && o.status !== "COMPLIANT").length;
+  // Systems with at least one open obligation (company-wide ones belong to no system).
+  const openSystems = systems.filter((s) => s.systemObligations.some((o) => o.active && o.status !== "COMPLIANT")).length;
   const overall = readiness(allObligations);
 
   return (
@@ -77,7 +79,7 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
         <StatTile label="AI systems" value={systems.length} />
         <StatTile label="High-risk" value={highRisk} />
         <StatTile label="Awaiting review" value={awaitingReview} />
-        <StatTile label="Open obligations" value={open} />
+        <StatTile label="Open obligations" value={obligationCount(open, openSystems)} />
         <div className="w-40">
           <p className="text-right font-narrow text-[10px] font-semibold uppercase tracking-micro-wide text-label">Readiness</p>
           <div className="mt-1.5">
@@ -164,7 +166,7 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
                           return pct === null ? (
                             <span className="text-disabled">—</span>
                           ) : (
-                            <Link href={`${base}/evidence`} className="block w-24" title="Open the evidence step">
+                            <Link href={`${base}/gap-assessment`} className="block w-24" title="Open evidence & gap assessment">
                               <ProgressBar percent={pct} showLabel />
                             </Link>
                           );

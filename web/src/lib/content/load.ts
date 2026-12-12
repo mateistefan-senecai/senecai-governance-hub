@@ -14,6 +14,7 @@ export function loadBundleFromDisk(dir = path.join(process.cwd(), "content", "ai
     status: manifest.status,
     notes: manifest.notes,
     applicability: read("applicability.json"),
+    otherLaws: read("other-laws.json"),
     classification: read("classification.json"),
     obligations: read("obligations.json"),
     dates: read("dates.json"),

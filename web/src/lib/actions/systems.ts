@@ -20,6 +20,7 @@ import { assessObligation } from "@/lib/services/assessment";
 import { refreshDocuments } from "@/lib/documents/freshness";
 import type { Autonomy, ObligationStatus, Stage, SystemOrigin, UseType, VendorDocStatus } from "@/generated/prisma/enums";
 import { actor, parseAnswers, run, str, strOrNull } from "./run";
+import { USED_BY_LABEL } from "@/lib/labels";
 
 function systemInput(form: FormData): SystemInput {
   const oneOf = <T extends string>(key: string, allowed: readonly T[]): T => {
@@ -48,6 +49,10 @@ function systemInput(form: FormData): SystemInput {
     affectedGroups: list(form, "affectedGroups"),
     capabilities: list(form, "capabilities"),
     capabilitiesOther: list(form, "capabilities").includes("other") ? strOrNull(form, "capabilitiesOther") : null,
+    usedBy: list(form, "usedBy").filter((v) => v in USED_BY_LABEL),
+    usedByOther: list(form, "usedBy").includes("other") ? strOrNull(form, "usedByOther") : null,
+    affectedOther: list(form, "affectedGroups").includes("other") ? strOrNull(form, "affectedOther") : null,
+    productUrl: strOrNull(form, "productUrl"),
   };
 }
 

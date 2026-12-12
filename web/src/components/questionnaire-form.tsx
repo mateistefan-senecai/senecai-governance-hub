@@ -127,7 +127,7 @@ function QuestionRow({
       <div>
         {q.type === "boolean" && (
           <div className="inline-flex gap-1 rounded-xl bg-ink/[0.06] p-1">
-            {[true, false].map((v) => (
+            {([true, false, ...(q.unsure ? ["unsure"] : [])] as AnswerValue[]).map((v) => (
               <button
                 key={String(v)}
                 type="button"
@@ -137,7 +137,7 @@ function QuestionRow({
                   value === v ? "bg-ink text-rail-text shadow-sm" : "text-muted hover:text-ink"
                 }`}
               >
-                {v ? "Yes" : "No"}
+                {v === "unsure" ? q.unsure : v ? "Yes" : "No"}
               </button>
             ))}
           </div>
@@ -157,7 +157,7 @@ function QuestionRow({
             {options.map((o) => (
               <label key={o.id} className={`flex cursor-pointer items-start gap-2.5 rounded-lg px-2.5 py-2 text-[13.5px] text-body hover:bg-ink/[0.04] ${value === o.id ? "bg-ink/[0.05] text-ink" : ""}`}>
                 <input type="radio" name={q.id} checked={value === o.id} onChange={() => onChange(o.id)} className="mt-0.5 accent-[var(--color-gold)]" />
-                {o.label}
+                <OptionLabel label={o.label} help={o.help} />
               </label>
             ))}
           </div>
@@ -175,7 +175,7 @@ function QuestionRow({
                     onChange={() => onChange(toggleOption(options, list, o.id, checked))}
                     className="mt-0.5 accent-[var(--color-gold)]"
                   />
-                  <span>{o.label}</span>
+                  <OptionLabel label={o.label} help={o.help} />
                 </label>
               );
             })}
@@ -183,6 +183,15 @@ function QuestionRow({
         )}
       </div>
     </div>
+  );
+}
+
+function OptionLabel({ label, help }: { label: string; help?: string }) {
+  return (
+    <span>
+      {label}
+      {help && <span className="mt-0.5 block text-[12px] leading-snug text-muted">{help}</span>}
+    </span>
   );
 }
 

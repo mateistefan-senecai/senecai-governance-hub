@@ -67,10 +67,10 @@ export async function removeDemoRequest(id: string) {
 
 const REQUESTER_OF_ORG: Record<string, DemoRequesterType> = { LAW_FIRM: "LAW_FIRM", CONSULTANCY: "CONSULTANCY", COMPANY: "COMPANY" };
 
-/** From the applicability result: ask a SenecAI consultant about a regulation Actum does not cover. */
+/** From the other-laws result: ask a SenecAI consultant about a regulation Actum does not cover. */
 export async function requestConsultation(clientId: string, regulation: string, form: FormData) {
   const ctx = await getCtx();
-  await run(`/clients/${clientId}/applicability`, async () => {
+  await run(`/clients/${clientId}/other-laws`, async () => {
     const client = await withTenant(ctx, (tx) => requireClient(tx, ctx, clientId));
     const findings = ((client.applicability as { findings?: Finding[] } | null)?.findings ?? []).filter(
       (f) => f.servicesAvailable && f.applies !== "no",
