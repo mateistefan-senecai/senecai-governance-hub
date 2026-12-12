@@ -1,7 +1,10 @@
 // Step 5 (gap assessment) and step 6 (roadmap). The evidence on file
 // proposes a status (services/evidence.ts); the reviewer confirms it here,
 // with the questionnaire answers and the client interview as further
-// sources. The engine rules:
+// sources. A company user may assess an obligation too (decided 12 Dec
+// 2026): that is a self-assessment, flagged `selfAssessed` until a reviewer
+// assesses it, and an open point that blocks approving a deliverable.
+// The engine rules:
 //   - an obligation is marked compliant only with a recorded rationale;
 //   - every gap or partial obligation has exactly one roadmap action.
 
@@ -21,6 +24,7 @@ export async function assessObligation(
   status: ObligationStatus,
   rationale: string,
   bundle: ContentBundle,
+  { selfAssessment = false }: { selfAssessment?: boolean } = {},
 ) {
   if (!ASSESSABLE.includes(status)) throw new ValidationError("Choose compliant, partial or gap.");
   if (!obligation.active) throw new ValidationError("This obligation no longer applies.");
@@ -36,15 +40,16 @@ export async function assessObligation(
       statusRationale: reason || null,
       assessedById: actor.userId,
       assessedAt: new Date(),
+      selfAssessed: selfAssessment,
       needsReassessment: false,
     },
   });
   await audit(tx, actor, {
     entityType: "SystemObligation",
     entityId: obligation.id,
-    action: "obligation.assessed",
-    before: { status: obligation.status, rationale: obligation.statusRationale },
-    after: { status, rationale: reason },
+    action: selfAssessment ? "obligation.selfAssessed" : "obligation.assessed",
+    before: { status: obligation.status, rationale: obligation.statusRationale, selfAssessed: obligation.selfAssessed },
+    after: { status, rationale: reason, selfAssessed: selfAssessment },
   });
 
   const def = bundle.obligations.find((o) => o.key === obligation.obligationKey);
@@ -57,7 +62,7 @@ export async function assessObligation(
   } else if (def) {
     await ensureAction(tx, updated, obligation.clientId, def);
   }
-  await refreshDocuments(tx, actor, obligation.clientId, "obligation assessed");
+  await refreshDocuments(tx, actor, obligation.clientId, selfAssessment ? "obligation self-assessed" : "obligation assessed");
   return updated;
 }
 

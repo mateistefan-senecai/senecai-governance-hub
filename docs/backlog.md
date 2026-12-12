@@ -67,6 +67,17 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
   fictitious data, covered by a short test agreement. Before the pilot: a watermark on
   PDFs ("Test version – not legal advice") and a "Send feedback" button.
 
+## Decided on 12 Dec 2026 (built)
+
+- **Self-assessment by company users.** The product owner: users assess obligations
+  themselves and generate the PDF themselves, and get a button showing where they left off.
+  Agreed form: a company user's assessment is a *self-assessment* that the reviewer confirms
+  or changes; the self-generated PDF is the gap assessment marked "Self-assessment · not
+  reviewed"; the approved deliverables still go through the reviewer. The progress tracker
+  covers every step through to the roadmap and the PDF. Built (see `web/README.md`).
+  Still to do: reflect it in the spec documents (the permission matrix in the concept note
+  §3 and the gap-assessment step in the product spec) in their Word files.
+
 ## Found in the first demo (8 Dec 2026)
 
 - **Annex III recruitment systems classified without the Art. 6(4) duty.** Pilot client ReLoop.me

@@ -62,6 +62,8 @@ export type ObligationSnap = {
   statusRationale: string | null;
   assessedByName: string | null;
   assessedAt: string | null;
+  /** Assessed by a company user, not yet confirmed by a reviewer. Left out when false, so earlier documents keep their hash. */
+  selfAssessed?: true;
   needsReassessment: boolean;
   ownerName: string | null;
   contentVersion: string;
@@ -241,6 +243,7 @@ function obligationSnaps(
       ownerName: o.ownerName,
       contentVersion: o.contentVersion,
     };
+    if (o.selfAssessed && o.status !== "NOT_ASSESSED") snap.selfAssessed = true;
     if (o.evidence.length) {
       snap.evidence = o.evidence.map((e) => ({ requirement: e.requirement, kind: e.kind, title: e.title, quality: e.quality, addedAt: iso(e.createdAt)! }));
     }
@@ -252,7 +255,9 @@ function obligationSnaps(
 
 /** The obligation mapping does not print assessments, so they must not outdate it. */
 function withoutAssessment(o: ObligationSnap): ObligationSnap {
-  return { ...o, status: "NOT_ASSESSED", statusRationale: null, assessedByName: null, assessedAt: null, needsReassessment: false };
+  const rest = { ...o };
+  delete rest.selfAssessed;
+  return { ...rest, status: "NOT_ASSESSED", statusRationale: null, assessedByName: null, assessedAt: null, needsReassessment: false };
 }
 
 /** Labels of a system's step-1 fact ids, from the current content library. */

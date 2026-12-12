@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Tag, type TagTone } from "@/components/ui/tag";
 import { Citation } from "@/components/ui/citation";
 import { formatDate } from "@/lib/labels";
+import { SelfAssessmentLink } from "@/components/self-assessment-link";
 import type { DocumentKind, DocumentState } from "@/generated/prisma/enums";
 
 const STATE_TONE: Record<DocumentState, TagTone> = {
@@ -57,10 +58,26 @@ export default async function DocumentsPage({ params }: PageProps<"/clients/[cli
         subtitle={
           manager
             ? "Each PDF is a dated snapshot of the record, generated as a draft, reviewed, approved by a named reviewer and released to the client. When the record changes, the PDF is marked outdated and a new version is generated; earlier versions are kept."
-            : "The PDFs your reviewer has approved and released. Each is a dated snapshot of the record; when the record changes, it is marked outdated until a new version is released."
+            : "Your self-assessment, which you can download at any time, and the PDFs your reviewer has approved and released. Each released PDF is a dated snapshot of the record; when the record changes, it is marked outdated until a new version is released."
         }
       />
       <div className="space-y-5 p-8">
+        <Panel padded={false} className="scroll-mt-6">
+          <div id="self-assessment" className="grid gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]">
+            <div>
+              <p className="font-narrow text-[10.5px] font-semibold uppercase tracking-micro-wide text-gold-hover">Any time · no review needed</p>
+              <h2 className="text-[17px] font-semibold text-ink">Self-assessment</h2>
+              <p className="mt-1 max-w-[62ch] text-[13px] leading-relaxed text-muted">
+                The gap assessment as it stands right now: every obligation with the company&apos;s own assessment (or the reviewer&apos;s, where confirmed),
+                the readiness score and the evidence index. Every page is marked &ldquo;Self-assessment · not reviewed&rdquo;. It is not stored as a version
+                and does not replace the reviewed deliverables below.
+              </p>
+            </div>
+            <div className="flex items-center rounded-lg border border-hairline bg-panel p-4">
+              <SelfAssessmentLink clientId={client.id} variant={manager ? "ghost" : "gold"} />
+            </div>
+          </div>
+        </Panel>
         {DOCUMENT_KINDS.map((def) => {
           const versions = groups.find((g) => g.kind === def.kind)?.versions ?? [];
           const latest = versions[0];

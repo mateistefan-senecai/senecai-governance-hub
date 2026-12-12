@@ -121,6 +121,10 @@ function gapSummary(s: Snapshot): Statement[] {
     { text: `${b("Initial assessment")} (Stage 1), built from the classification answers and the ${b("client interview")}; evidence not yet collected`, citations: [] },
   ];
   const groups = [{ name: "Company-wide", obligations: s.companyObligations ?? [] }, ...s.systems];
+  const self = groups.reduce((n, g) => n + g.obligations.filter((o) => o.selfAssessed).length, 0);
+  if (self) {
+    out.push({ text: `${b(plural(self, "obligation"))} ${self > 1 ? "were" : "was"} ${b("self-assessed by the company")} and ${self > 1 ? "are" : "is"} not yet confirmed by a reviewer`, citations: [] });
+  }
   for (const sys of groups) {
     for (const o of sys.obligations) {
       if ((o.status === "GAP" || o.status === "PARTIAL") && o.statusRationale) {
