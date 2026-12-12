@@ -70,6 +70,19 @@ export function pruneAnswers(q: Questionnaire, answers: Answers): Answers {
   return current;
 }
 
+/**
+ * Answers saved under an older content version, read against the current one:
+ * a question that became multiple-choice keeps its single answer as a list.
+ */
+export function normaliseAnswers(q: Questionnaire, answers: Answers): Answers {
+  const out: Answers = { ...answers };
+  for (const question of allQuestions(q)) {
+    const v = out[question.id];
+    if (question.type === "multi" && typeof v === "string") out[question.id] = [v];
+  }
+  return out;
+}
+
 /** Ids of visible, required questions without an answer. */
 export function missingAnswers(q: Questionnaire, answers: Answers): string[] {
   return visibleQuestions(q, answers)
@@ -83,8 +96,14 @@ export function missingAnswers(q: Questionnaire, answers: Answers): string[] {
     .map((question) => question.id);
 }
 
-export function evaluate(q: Questionnaire, rawAnswers: Answers): Evaluation {
-  const answers = pruneAnswers(q, rawAnswers);
+/**
+ * `context`: answers from another questionnaire the rules may read but this
+ * one does not ask (the other-laws check reads the company's size from the
+ * applicability check). They are not pruned, and the questionnaire's own
+ * answers take precedence.
+ */
+export function evaluate(q: Questionnaire, rawAnswers: Answers, context: Answers = {}): Evaluation {
+  const answers = { ...context, ...pruneAnswers(q, rawAnswers) };
   const outputs: Outputs = structuredClone(q.defaults);
   const reasoning: Firing[] = [];
 

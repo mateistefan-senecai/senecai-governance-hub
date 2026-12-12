@@ -15,6 +15,7 @@ import type { ContentBundle, Firing, ObligationDef, Outputs } from "@/lib/conten
 import { getContentVersion, getCurrentContent } from "@/lib/content/current";
 import { readiness } from "@/lib/services/assessment";
 import type { Finding } from "@/lib/services/inventory";
+import { USED_BY_LABEL } from "@/lib/labels";
 
 // ── Shapes ────────────────────────────────────────────────────────────────
 
@@ -97,6 +98,12 @@ export type SystemSnap = {
   areas: string[];
   affectedGroups: string[];
   capabilities: string[];
+  /**
+   * Descriptive fields added in Dec 2026 (inventory only). Present only when
+   * filled in, so snapshots taken before they existed keep their hash.
+   */
+  usedBy?: string[];
+  productUrl?: string;
   vendorDocuments: VendorDocSnap[];
   classification: ClassificationSnap | null;
   obligations: ObligationSnap[];
@@ -304,7 +311,12 @@ function systemSnap(rec: ClientRecord, s: ClientRecord["systems"][number], kind:
     stage: withInventory ? s.stage : "",
     affectedPersons: withInventory ? s.affectedPersons : null,
     areas: withInventory ? factLabelsOf(rec, "areas", s.areas) : [],
-    affectedGroups: withInventory ? factLabelsOf(rec, "affectedGroups", s.affectedGroups) : [],
+    affectedGroups: withInventory
+      ? factLabelsOf(rec, "affectedGroups", s.affectedGroups).map((l, i) =>
+          s.affectedGroups[i] === "other" && s.affectedOther ? `Other: ${s.affectedOther}` : l,
+        )
+      : [],
+    ...(withInventory ? recordExtras(s) : {}),
     capabilities: withInventory
       ? factLabelsOf(rec, "capabilities", s.capabilities).map((l, i) =>
           s.capabilities[i] === "other" && s.capabilitiesOther ? `Other: ${s.capabilitiesOther}` : l,
@@ -399,6 +411,14 @@ export function buildSnapshot(rec: ClientRecord, kind: DocumentKind): Snapshot {
       ? { overallReadiness: readiness([...rec.company, ...rec.systems.flatMap((s) => s.systemObligations)]) }
       : {}),
   };
+}
+
+/** The descriptive record fields, each only when filled in (see SystemSnap). */
+function recordExtras(s: { usedBy: string[]; usedByOther: string | null; productUrl: string | null }): Partial<SystemSnap> {
+  const out: Partial<SystemSnap> = {};
+  if (s.usedBy.length) out.usedBy = s.usedBy.map((id) => (id === "other" && s.usedByOther ? `Other: ${s.usedByOther}` : (USED_BY_LABEL[id] ?? id)));
+  if (s.productUrl) out.productUrl = s.productUrl;
+  return out;
 }
 
 // ── Hashing ───────────────────────────────────────────────────────────────

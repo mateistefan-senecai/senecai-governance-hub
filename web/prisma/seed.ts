@@ -17,7 +17,7 @@ import { validateBundle } from "../src/lib/content/validate";
 import type { Answers, ContentBundle } from "../src/lib/content/types";
 import type { Actor } from "../src/lib/services/audit";
 import { confirmClassification, submitClassification } from "../src/lib/services/classification";
-import { createSystem, runApplicability, type SystemInput } from "../src/lib/services/inventory";
+import { createSystem, runApplicability, runOtherLaws, type SystemInput } from "../src/lib/services/inventory";
 import { assessObligation } from "../src/lib/services/assessment";
 import { generateDocument, transitionDocument } from "../src/lib/services/documents";
 import type { MemberRole, OrganizationType } from "../src/generated/prisma/enums";
@@ -70,10 +70,12 @@ async function main() {
     void medicore; // left before the applicability check, to show the gate
 
     const nb = await runApplicability(tx, actor, novabank, {
-      "co.establishedInEU": true, "co.size": "large", "co.sector": "finance",
+      "co.establishedInEU": true, "co.size": "large", "co.sector": ["finance"],
       "ai.builds": true, "ai.placesOnEUMarket": true, "ai.uses": true, "ai.importsOrDistributes": false,
-      "data.personal": true,
     }, bundle);
+    // The optional check of other laws (separate since content draft 9).
+    const nbChecked = await runOtherLaws(tx, actor, nb, { "data.personal": true, "reg.nis2Sectors": ["banking"], "reg.financialEntity": true, "reg.digitalProducts": false, "reg.connectedData": false }, bundle);
+    void nbChecked;
 
     const scoring = await createSystem(tx, actor, nb, sys({
       name: "Credit Scoring Engine",
@@ -131,7 +133,7 @@ async function main() {
       useType: "INTERNAL", autonomy: "ADVISORY", stage: "PRODUCTION", affectedPersons: "Card holders", areas: ["finance"], affectedGroups: ["customers"], capabilities: ["predicts"],
     }));
     await submitClassification(tx, actor, fraud, {
-      ...BASE, "role.publicBody": false, "hr.rightsImpact": ["finance"], "p.scoring": false,
+      ...BASE, "role.publicBody": false, "hr.rightsImpact": ["finance"], "p.scoring": false, "hr.fraudOnly": true,
     }, bundle);
 
     await createSystem(tx, actor, nb, sys({
@@ -160,9 +162,8 @@ async function main() {
     await member(tx, lawyer.id, ionescu, "ORG_ADMIN");
     const logiflow = await tx.client.create({ data: { organizationId: ionescu, name: "LogiFlow Transport SRL" } });
     const lf = await runApplicability(tx, actor, logiflow, {
-      "co.establishedInEU": true, "co.size": "medium", "co.sector": "manufacturing",
+      "co.establishedInEU": true, "co.size": "medium", "co.sector": ["manufacturing"],
       "ai.builds": true, "ai.placesOnEUMarket": true, "ai.uses": true, "ai.importsOrDistributes": false,
-      "data.personal": true,
     }, bundle);
     const robots = await createSystem(tx, actor, lf, sys({
       name: "Warehouse Picking Vision",
@@ -218,7 +219,8 @@ function member(tx: Tx, userId: string, organizationId: string, role: MemberRole
 }
 
 function sys(s: Partial<SystemInput> & Pick<SystemInput, "name" | "purpose" | "ownerName" | "origin" | "deploymentContext" | "useType" | "autonomy" | "stage" | "areas">): SystemInput {
-  return { description: null, ownerRole: null, supplier: null, dataCategories: [], affectedPersons: null, affectedGroups: [], capabilities: [], capabilitiesOther: null, ...s };
+  return { description: null, ownerRole: null, supplier: null, dataCategories: [], affectedPersons: null, affectedGroups: [], capabilities: [], capabilitiesOther: null,
+    usedBy: [], usedByOther: null, affectedOther: null, productUrl: null, ...s };
 }
 
 async function assess(tx: Tx, actor: Actor, systemId: string, bundle: ContentBundle, statuses: Record<string, ["COMPLIANT" | "PARTIAL" | "GAP", string]>) {

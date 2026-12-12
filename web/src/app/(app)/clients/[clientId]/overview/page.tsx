@@ -127,7 +127,7 @@ export default async function OverviewPage({ params }: PageProps<"/clients/[clie
 
         <div className="grid gap-4 xl:grid-cols-2">
           {/* ── Applicable laws ───────────────────────────────────── */}
-          <Panel title="Applicable laws" href={`${base}/applicability`} linkLabel="Applicability check">
+          <Panel title="Applicable laws" href={`${base}/applicability`} linkLabel="About the company">
             {findings.length === 0 ? (
               <p className="text-[13px] text-muted">No regulation applies on the current answers.</p>
             ) : (

@@ -43,7 +43,21 @@ export const CLASSIFICATION_STATUS_LABEL: Record<string, string> = {
   OVERRIDDEN: "Overridden",
 };
 
-export const ORIGIN_LABEL: Record<string, string> = { BUILT: "Built", BOUGHT: "Bought", EMBEDDED: "Embedded" };
+export const ORIGIN_LABEL: Record<string, string> = { BUILT: "Built in-house", BOUGHT: "Bought", EMBEDDED: "Built on a third-party model" };
+/** The origin options as the inventory form asks them. */
+export const ORIGIN_FORM_LABEL: Record<string, string> = {
+  BUILT: "Built by the company, from scratch or on open-source models",
+  EMBEDDED: "Built by the company on a third-party model or AI service (e.g. through the OpenAI, Anthropic or Google API)",
+  BOUGHT: "Bought or licensed from a supplier and used as it is",
+};
+/** Who uses a system (descriptive, step 1). */
+export const USED_BY_LABEL: Record<string, string> = {
+  employees: "The company's own staff",
+  customerStaff: "Staff of the organisations it is sold to (e.g. teachers, recruiters, doctors)",
+  customers: "Consumers or end users directly",
+  public: "The general public",
+  other: "Someone else",
+};
 export const USE_TYPE_LABEL: Record<string, string> = {
   PRODUCT: "Supplied to others (sold or provided to other organisations or people)",
   INTERNAL: "Used by the company itself (including in services to its own customers)",
@@ -86,3 +100,9 @@ export const EVIDENCE_QUALITY_TONE: Record<string, TagTone> = {
   PARTIAL: "prelim",
   INSUFFICIENT: "gold-fill",
 };
+
+/** "5 across 3 systems": an obligation count with the number of systems it spans. */
+export function obligationCount(obligations: number, systems: number): string {
+  if (!systems) return String(obligations);
+  return `${obligations} across ${systems} system${systems === 1 ? "" : "s"}`;
+}

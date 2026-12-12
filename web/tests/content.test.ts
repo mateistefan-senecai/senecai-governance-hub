@@ -58,7 +58,8 @@ test("the school chatbot an ed-tech company supplies: three questions, limited r
   assert.deepEqual(r.missing, []);
   assert.deepEqual(r.outputs.roles, ["provider"]);
   assert.equal(r.outputs.riskClass, "LIMITED");
-  assert.deepEqual(r.obligations.sort(), ["art4.literacy", "art50_1.interaction", "art50_2.marking"]);
+  // Used in education (an Annex III area) and not high-risk: the Art. 6(4) duty applies (rule of 12 Dec 2026).
+  assert.deepEqual(r.obligations.sort(), ["art4.literacy", "art50_1.interaction", "art50_2.marking", "art6_4.notHighRiskAssessment"]);
 });
 
 test("the role comes from origin and use; role questions are asked only for bought systems", () => {
@@ -187,7 +188,7 @@ test("an ed-tech assessment tool is not asked about law enforcement or product s
   const r = classify({ areas: ["education"], affected: ["students"], does: ["scores"] }, { "hr.annexIII": ["3b", "6"], "hr.profiling": true, "p.scoringUse": false });
   for (const id of ["hr.annexI", "p.crime", "p.rbi", "p.faces", "p.biocat", "scope.exclusions"]) assert.ok(!r.asked.includes(id), `${id} should not be asked`);
   const annexIII = bundle.classification.sections.flatMap((s) => s.questions).find((q) => q.id === "hr.annexIII")!;
-  assert.deepEqual(visibleOptions(annexIII, r.pruned).map((o) => o.id), ["3a", "3b", "3c", "3d", "none"]);
+  assert.deepEqual(visibleOptions(annexIII, r.pruned).map((o) => o.id), ["3a", "3b", "3c", "3d", "notSure", "none"]);
   assert.deepEqual(r.pruned["hr.annexIII"], ["3b"], "an option that is not offered is dropped");
   assert.deepEqual(r.missing, []);
   assert.equal(r.outputs.riskClass, "HIGH_RISK");
@@ -229,15 +230,15 @@ test("Digital Omnibus: a generator of non-consensual intimate content is flagged
 
 test("applicability: EU company using AI is in scope; non-EU company with no EU output is not", () => {
   const inScope = evaluate(bundle.applicability, {
-    "co.establishedInEU": true, "co.size": "medium", "co.sector": "finance",
+    "co.establishedInEU": true, "co.size": "medium", "co.sector": ["finance"],
     "ai.builds": false, "ai.uses": true, "ai.importsOrDistributes": false, "data.personal": true,
   });
   assert.equal(inScope.outputs.aiActApplies, true);
   const regs = (inScope.outputs.findings as { regulation: string }[]).map((f) => f.regulation);
-  assert.deepEqual(regs, ["AI_ACT", "GDPR"], "DORA, NIS2 and CRA are out of scope for this version");
+  assert.deepEqual(regs, ["AI_ACT"], "other laws have their own check (draft 9)");
 
   const outOfScope = evaluate(bundle.applicability, {
-    "co.establishedInEU": false, "co.size": "small", "co.sector": "retail",
+    "co.establishedInEU": false, "co.size": "small", "co.sector": ["retail"],
     "ai.builds": false, "ai.uses": true, "ai.outputUsedInEU": false, "ai.importsOrDistributes": false, "data.personal": false,
   });
   assert.equal(outOfScope.outputs.aiActApplies, false);
@@ -247,26 +248,95 @@ test("the client's sector pre-fills a new system's area of use", () => {
   assert.deepEqual(suggestedAreas(bundle.applicability, { "co.sector": "education" }), ["education"]);
   assert.deepEqual(suggestedAreas(bundle.applicability, { "co.sector": "technology" }), []);
   assert.deepEqual(suggestedAreas(bundle.applicability, { "co.sector": "free text from an older version" }), []);
+  // Several sectors (draft 9): each pre-fills its area, once.
+  assert.deepEqual(suggestedAreas(bundle.applicability, { "co.sector": ["technology", "hr", "education"] }), ["employment", "education"]);
 });
 
-test("applicability: NIS2, DORA, CRA and Data Act are flagged as not covered, with SenecAI's services offered", () => {
-  const r = evaluate(bundle.applicability, {
-    "co.establishedInEU": true, "co.size": "medium", "co.sector": "finance",
-    "ai.builds": false, "ai.uses": true, "ai.importsOrDistributes": false, "data.personal": true,
-    "reg.nis2Sectors": ["banking"], "reg.financialEntity": true, "reg.digitalProducts": true, "reg.connectedData": true,
-  });
+// The first two pilots (ReLoop.me, Classmap) answered "None of these" to Annex III for systems
+// used in HR and education, so the Art. 6(4) duty never appeared. Draft 9 flags that for the reviewer.
+test("a system in an Annex III area that is not high-risk carries the Art. 6(4) duty, and the reviewer is told why", () => {
+  const r = classify(
+    { origin: "embedded", use: "product", areas: ["education"], affected: ["students", "deployerStaff"], does: ["generatesText"] },
+    { "hr.annexIII": ["none"] },
+  );
+  assert.equal(r.outputs.riskClass, "LIMITED");
+  assert.ok(r.obligations.includes("art6_4.notHighRiskAssessment"));
+  assert.ok((r.outputs.attention as string[]).some((a) => /area that Annex III covers/.test(a)));
+  assert.ok(r.reasoning.some((f) => f.ruleId === "hr.annexIII.area"));
+  // "Not sure" in an Annex III area too.
+  const unsure = classify({ areas: ["employment"], affected: ["candidates"], does: ["generatesText"] }, { "hr.annexIII": ["notSure"] });
+  assert.ok(unsure.obligations.includes("art6_4.notHighRiskAssessment"));
+  // Not outside the Annex III areas.
+  const plain = classify({ areas: ["business"], does: ["chats"] }, { "hr.annexIII": ["none"] });
+  assert.ok(!plain.obligations.includes("art6_4.notHighRiskAssessment"));
+  // Not for a deployer: Art. 6(4) is the provider's duty.
+  const bought = classify({ origin: "bought", use: "internal", areas: ["employment"], affected: ["candidates"], does: ["generatesText"] }, { ...BOUGHT_AS_IS, "role.publicBody": false, "hr.annexIII": ["none"] });
+  assert.ok(!bought.obligations.includes("art6_4.notHighRiskAssessment"));
+});
+
+test("fraud detection only is left out of the Art. 6(4) rule; finance otherwise is not", () => {
+  const facts = { origin: "built", use: "internal", areas: ["finance"], affected: ["customers"], does: ["predicts"] };
+  const base = { "role.publicBody": false, "p.scoring": false, "hr.rightsImpact": ["none"] };
+  const fraud = classify(facts, { ...base, "hr.fraudOnly": true });
+  assert.deepEqual(fraud.missing, []);
+  assert.ok(!fraud.obligations.includes("art6_4.notHighRiskAssessment"));
+  const other = classify(facts, { ...base, "hr.fraudOnly": false });
+  assert.ok(other.obligations.includes("art6_4.notHighRiskAssessment"));
+  // Fraud detection also used in HR still carries it.
+  const both = classify({ ...facts, areas: ["finance", "employment"] }, { ...base, "hr.fraudOnly": true });
+  assert.ok(both.obligations.includes("art6_4.notHighRiskAssessment"));
+});
+
+test("the classroom reporting assistant: Annex III 3(b) with a derogation carries the Art. 6(4) duty", () => {
+  const r = classify(
+    { origin: "embedded", use: "product", areas: ["education"], affected: ["students"], does: ["generatesText"] },
+    { "hr.annexIII": ["3b"], "hr.profiling": false, "hr.derogation": ["d"] },
+  );
+  assert.deepEqual(r.missing, []);
+  assert.equal(r.outputs.riskClass, "LIMITED");
+  assert.ok(r.obligations.includes("art6_4.notHighRiskAssessment"));
+});
+
+test("\"Not sure\" on Annex III or on a prohibited-practice question flags the reviewer", () => {
+  const annex = classify({ areas: ["employment"], affected: ["candidates"], does: ["generatesText"] }, { "hr.annexIII": ["notSure"] });
+  assert.deepEqual(annex.missing, []);
+  assert.ok(annex.reasoning.some((f) => f.ruleId === "hr.annexIII.notSure"));
+  assert.ok(!annex.asked.includes("hr.derogation"));
+
+  assert.ok(annex.obligations.includes("art6_4.notHighRiskAssessment"));
+  const p5 = classify({ areas: ["business"], affected: ["customers"], does: ["personalises"] }, { "p.influence": "unsure", "p.scoring": false });
+  assert.deepEqual(p5.missing, []);
+  assert.equal(p5.outputs.prohibited, false);
+  assert.ok(p5.reasoning.some((f) => f.ruleId === "prohibited.unsure"));
+  assert.ok(!p5.asked.includes("p.influenceHarm"));
+});
+
+test("other laws (separate check since draft 9): GDPR, NIS2, DORA, CRA and Data Act, reading the company's size", () => {
+  const company = { "co.establishedInEU": true, "co.size": "medium", "co.sector": ["finance"], "ai.builds": false, "ai.uses": true, "ai.importsOrDistributes": false };
+  // The AI Act check no longer asks about other laws.
+  const app = evaluate(bundle.applicability, company);
+  assert.deepEqual((app.outputs.findings as { regulation: string }[]).map((f) => f.regulation), ["AI_ACT"]);
+  const otherLaws = bundle.otherLaws!;
+  const r = evaluate(
+    otherLaws,
+    { "data.personal": true, "reg.nis2Sectors": ["banking"], "reg.financialEntity": true, "reg.digitalProducts": true, "reg.connectedData": true },
+    company,
+  );
   const findings = r.outputs.findings as { regulation: string; coveredInThisVersion: boolean; servicesAvailable?: boolean }[];
-  assert.deepEqual(findings.map((f) => f.regulation), ["AI_ACT", "GDPR", "NIS2", "DORA", "CRA", "DATA_ACT"]);
-  for (const f of findings.slice(2)) {
+  assert.deepEqual(findings.map((f) => f.regulation), ["GDPR", "NIS2", "DORA", "CRA", "DATA_ACT"]);
+  for (const f of findings.slice(1)) {
     assert.equal(f.coveredInThisVersion, false);
     assert.equal(f.servicesAvailable, true);
   }
-  const small = evaluate(bundle.applicability, { "co.size": "small", "reg.nis2Sectors": ["food"] });
+  const small = evaluate(otherLaws, { "reg.nis2Sectors": ["food"] }, { "co.size": "small" });
   assert.ok(!(small.outputs.findings as { regulation: string }[]).some((f) => f.regulation === "NIS2"), "NIS2 size threshold");
+  const medium = evaluate(otherLaws, { "reg.nis2Sectors": ["food"] }, { "co.size": "medium" });
+  assert.ok((medium.outputs.findings as { regulation: string }[]).some((f) => f.regulation === "NIS2"), "size read from the company answers");
 });
 
 test("fraud detection (predicts or detects patterns) is asked about profiling and rights impact, not about biometrics", () => {
-  const r = classify({ origin: "built", use: "internal", areas: ["finance"], affected: ["customers"], does: ["predicts"] }, { "role.publicBody": false, "p.scoring": false, "hr.rightsImpact": ["none"] });
+  const r = classify({ origin: "built", use: "internal", areas: ["finance"], affected: ["customers"], does: ["predicts"] }, { "role.publicBody": false, "p.scoring": false, "hr.rightsImpact": ["none"], "hr.fraudOnly": true });
+  assert.ok(r.asked.includes("hr.fraudOnly"));
   assert.ok(r.asked.includes("p.scoring"));
   assert.ok(r.asked.includes("hr.rightsImpact"));
   assert.ok(!r.asked.includes("p.faces"));

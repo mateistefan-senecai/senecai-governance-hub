@@ -15,10 +15,12 @@ import { Panel, PanelHeading } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { Citation } from "@/components/ui/citation";
+import { provisionAnchor } from "@/lib/content/links";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import {
   AUTONOMY_LABEL,
   CLASSIFICATION_STATUS_LABEL,
+  USED_BY_LABEL,
   OBLIGATION_STATUS_LABEL,
   OBLIGATION_STATUS_TONE,
   ORIGIN_LABEL,
@@ -61,11 +63,12 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
   return (
     <>
       <PageHeader
-        crumb="AI system"
+        crumb="AI inventory · AI system"
         title={system.name}
         subtitle={system.purpose}
         actions={
           <>
+            <Button href={`/clients/${clientId}/inventory`}>← Back to the inventory</Button>
             <Button href={`${base}/edit`}>Edit record</Button>
             <Button variant={current ? "ghost" : "primary"} href={`${base}/classify`}>
               {current ? "Reclassify" : "Classify"}
@@ -138,6 +141,25 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
                   <span className="mr-2 font-mono text-[10.5px] uppercase tracking-micro text-label">Prohibited practices</span>
                   {prohibitedSummary(view.prohibitedPractices)}
                 </p>
+                {view.prohibitedPractices.length > 0 && (
+                  <ul className="-mt-3 space-y-2 rounded-b-lg border border-t-0 border-hairline bg-panel px-3 py-3">
+                    {view.reasoning
+                      .filter((r) => r.ruleId.startsWith("prohibited.") && r.ruleId !== "prohibited.unsure")
+                      .map((r) => {
+                        const link = provisionAnchor(r.citation);
+                        return (
+                          <li key={r.ruleId} className="text-[12.5px] leading-relaxed text-body">
+                            <span className="font-semibold text-ink">{r.citation}.</span> {r.rationale}{" "}
+                            {link && (
+                              <a href={link.href} target="_blank" rel="noreferrer" className="font-semibold text-gold-hover hover:underline">
+                                Read {link.label} on EUR-Lex ↗
+                              </a>
+                            )}
+                          </li>
+                        );
+                      })}
+                  </ul>
+                )}
 
                 {current.status === "OVERRIDDEN" && current.overrideReason && (
                   <div className="rounded-lg border border-gold bg-gold-tint/50 p-3 text-[13px] text-gold-deep">
@@ -166,6 +188,19 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
                     ))}
                   </ul>
                 </div>
+
+                {!system.classificationStale && (
+                  <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gold/30 bg-gold-tint px-4 py-3">
+                    <p className="text-[13px] text-gold-deep">
+                      {obligations.length
+                        ? `${obligations.length} obligation${obligations.length === 1 ? "" : "s"} follow${obligations.length === 1 ? "s" : ""} from this classification.`
+                        : "No system-level obligations follow from this classification."}
+                    </p>
+                    <Button variant="gold" href={`/clients/${clientId}/obligations`}>
+                      Next: obligation mapping →
+                    </Button>
+                  </div>
+                )}
 
                 {isReviewer && (
                   <div className="flex flex-wrap items-start gap-3 border-t border-hairline pt-4">
@@ -294,6 +329,12 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
                 ["Autonomy", AUTONOMY_LABEL[system.autonomy]],
                 ["Stage", STAGE_LABEL[system.stage]],
                 ["People affected", system.affectedPersons ?? "—"],
+                ...(
+                  [
+                    ["Used by", system.usedBy.map((u) => (u === "other" && system.usedByOther ? system.usedByOther : USED_BY_LABEL[u] ?? u)).join(", ")],
+                    ["Product link", system.productUrl],
+                  ] as [string, string | null][]
+                ).filter(([, v]) => !!v),
               ].map(([label, value]) => (
                 <div key={label} className="px-5 py-2.5">
                   <dt className="font-narrow text-[10px] font-semibold uppercase tracking-micro-wide text-label">{label}</dt>

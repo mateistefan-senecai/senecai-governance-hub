@@ -63,10 +63,11 @@ export function systemFormFacts(q: Questionnaire) {
   return { areas: get("areas"), affectedGroups: get("affectedGroups"), capabilities: get("capabilities") };
 }
 
-/** Areas a new system starts with, from the client's sector in the applicability check. */
+/** Areas a new system starts with, from the client's sectors in the applicability check (one sector in older versions). */
 export function suggestedAreas(applicability: Questionnaire, answers: Answers | null | undefined): string[] {
-  const sector = answers?.["co.sector"];
-  if (typeof sector !== "string") return [];
-  const option = allQuestions(applicability).find((x) => x.id === "co.sector")?.options?.find((o) => o.id === sector);
-  return option?.suggestsArea ? [option.suggestsArea] : [];
+  const raw = answers?.["co.sector"];
+  const sectors = typeof raw === "string" ? [raw] : Array.isArray(raw) ? raw : [];
+  const options = allQuestions(applicability).find((x) => x.id === "co.sector")?.options ?? [];
+  const areas = sectors.map((id) => options.find((o) => o.id === id)?.suggestsArea).filter((a): a is string => !!a);
+  return [...new Set(areas)];
 }

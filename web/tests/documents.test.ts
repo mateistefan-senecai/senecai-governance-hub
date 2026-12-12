@@ -56,6 +56,7 @@ const input = (s: SystemInput & Record<string, unknown>): SystemInput => ({
   origin: s.origin, supplier: s.supplier, dataCategories: s.dataCategories, deploymentContext: s.deploymentContext,
   useType: s.useType, autonomy: s.autonomy, stage: s.stage, affectedPersons: s.affectedPersons,
   areas: s.areas, affectedGroups: s.affectedGroups, capabilities: s.capabilities, capabilitiesOther: s.capabilitiesOther,
+  usedBy: s.usedBy, usedByOther: s.usedByOther, affectedOther: s.affectedOther, productUrl: s.productUrl,
 });
 
 /** The seeded, released inventory PDF is current; edit a system so a new version can be generated. */

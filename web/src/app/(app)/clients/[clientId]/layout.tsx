@@ -44,10 +44,10 @@ export default async function ClientLayout({ children, params }: LayoutProps<"/c
         <ClientNav
           items={[
             { href: `${base}/overview`, label: "Overview", hint: lockedHint ?? "Where the company stands", disabled: !client.applicability },
-            { href: `${base}/applicability`, label: "Applicability check", hint: client.applicability ? undefined : "Start here" },
-            { href: `${base}/inventory`, label: "AI inventory", hint: closedHint ?? "Systems, classification, obligations", disabled: !open },
-            { href: `${base}/evidence`, label: "Evidence", hint: closedHint ?? "Files, links and notes per obligation", disabled: !open },
-            { href: `${base}/gap-assessment`, label: "Gap assessment", hint: closedHint ?? "Status of every obligation", disabled: !open },
+            { href: `${base}/applicability`, label: "About the company", hint: client.applicability ? "Which laws apply" : "Start here" },
+            { href: `${base}/inventory`, label: "AI inventory", hint: closedHint ?? "The main workspace: systems and their classification", disabled: !open, primary: true },
+            { href: `${base}/obligations`, label: "Obligation mapping", hint: closedHint ?? "What applies to each system, and why", disabled: !open },
+            { href: `${base}/gap-assessment`, label: "Evidence & gap assessment", hint: closedHint ?? "What is on file, and the status of each obligation", disabled: !open },
             { href: `${base}/roadmap`, label: "Compliance roadmap", hint: closedHint ?? "Actions from the gap assessment", disabled: !open },
             { href: `${base}/documents`, label: "Documents", hint: closedHint ?? "PDF deliverables and their review", disabled: !open },
             { href: `${base}/team`, label: "Team", hint: "People and invitations" },

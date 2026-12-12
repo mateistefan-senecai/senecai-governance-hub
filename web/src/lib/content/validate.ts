@@ -3,13 +3,14 @@
 // firing, which for legal content is worse than a crash — so it is refused.
 
 import { allQuestions } from "./engine";
-import { SYSTEM_FACT_FIELDS, type Condition, type ContentBundle, type Questionnaire } from "./types";
+import { SYSTEM_FACT_FIELDS, type Condition, type ContentBundle, type Question, type Questionnaire } from "./types";
 
 const PARTIES = new Set(["provider", "deployer", "importer", "distributor"]);
 
 export function validateBundle(bundle: ContentBundle): string[] {
   const errors: string[] = [];
   checkQuestionnaire(bundle.applicability, errors);
+  if (bundle.otherLaws) checkQuestionnaire(bundle.otherLaws, errors, allQuestions(bundle.applicability));
   checkQuestionnaire(bundle.classification, errors);
 
   // Facts answered from the AI system record: one question per field, and a
@@ -58,17 +59,25 @@ export function validateBundle(bundle: ContentBundle): string[] {
   return errors;
 }
 
-function checkQuestionnaire(q: Questionnaire, errors: string[]) {
+/** `context`: questions of another questionnaire whose answers this one's rules may read (not asked here). */
+function checkQuestionnaire(q: Questionnaire, errors: string[], context: Question[] = []) {
   const questions = new Map<string, Set<string> | null>();
+  for (const question of context) {
+    const isChoice = question.type === "single" || question.type === "multi";
+    questions.set(question.id, question.type === "text" ? new Set() : isChoice ? new Set(question.options!.map((o) => o.id)) : null);
+  }
   for (const question of allQuestions(q)) {
     if (questions.has(question.id)) errors.push(`${q.id}: duplicate question id "${question.id}"`);
+    if (context.some((c) => c.id === question.id)) errors.push(`${q.id}: question "${question.id}" is also in the questionnaire it reads`);
     const isChoice = question.type === "single" || question.type === "multi";
     if (isChoice && !question.options?.length) errors.push(`${q.id}: question "${question.id}" has no options`);
     const exclusive = (question.options ?? []).filter((o) => o.exclusive);
     if (exclusive.length && question.type !== "multi") errors.push(`${q.id}: question "${question.id}": only a multi question can have a "none" option`);
     if (exclusive.length > 1) errors.push(`${q.id}: question "${question.id}" has more than one exclusive option`);
     if (exclusive.some((o) => o.showIf)) errors.push(`${q.id}: question "${question.id}": the "none" option must always be offered`);
+    if (question.unsure && question.type !== "boolean") errors.push(`${q.id}: question "${question.id}": only a yes/no question can offer "${question.unsure}"`);
     if (question.type === "text") questions.set(question.id, new Set());
+    else if (question.type === "boolean" && question.unsure) questions.set(question.id, new Set(["unsure"]));
     else questions.set(question.id, isChoice ? new Set(question.options!.map((o) => o.id)) : null);
   }
   // A free-text answer is never used by a rule (only shown): legal outcomes

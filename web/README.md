@@ -86,6 +86,8 @@ empty database**, then builds Next.js. Environment variables:
 | `AUTH_SECRET` | long random string |
 | `SEED_DEMO_DATA` | set to `false` once real clients use the platform |
 | `DB_SCHEMA` | optional, defaults to `hub` |
+| `ANTHROPIC_API_KEY` | optional; switches on the inventory pre-fill (Claude proposes the "Add an AI system" fields from a website, pasted text or a PDF). Without it the panel is hidden |
+| `PREFILL_MODEL` | optional, defaults to `claude-opus-5-5` |
 
 The app keeps its tables in their own PostgreSQL schema (`hub`), so it can share a
 database with other tables. The production database still holds the retired
@@ -127,12 +129,11 @@ decide anything.
 
 | Spec step | Where |
 |---|---|
-| Applicability check | `/clients/[id]/applicability`; a positive AI Act result opens the inventory |
-| 1 Inventory + vendor register | `/clients/[id]/inventory` (the main workspace), system page |
+| Applicability check ("About the company") | `/clients/[id]/applicability`; a positive AI Act result opens the inventory. Other EU laws (GDPR, NIS2, DORA, CRA, Data Act) are an optional, separate questionnaire at `/clients/[id]/other-laws` |
+| 1 Inventory + vendor register | `/clients/[id]/inventory` (the main workspace), system page. "Add an AI system" can be pre-filled by Claude from the client's website, pasted text or a PDF (`src/lib/prefill/`): it only proposes descriptive fields, never the classification; the person checks and saves; each run is in the audit log |
 | 2 Classification | `/systems/[id]/classify`; reviewer confirms or overrides with a written reason |
-| 3 Obligation mapping | regenerated automatically from the effective classification |
-| 4 Evidence | **Stage 2**: the obligation page shows the expected evidence |
-| 5 Gap assessment | `/clients/[id]/gap-assessment`: every applicable obligation across the client's systems with its status; the reviewer assesses each one (compliant / partial / gap with a rationale) on its obligation page (Stage 1: from the interview) |
+| 3 Obligation mapping | `/clients/[id]/obligations`: regenerated automatically from the effective classification; company-wide and per system, with why each applies. The system page links here after classification |
+| 4+5 Evidence & gap assessment (one step) | `/clients/[id]/gap-assessment`: every applicable obligation with its status and evidence (filters for missing evidence and evidence to rate); the reviewer assesses each one on its obligation page. `/evidence` redirects here |
 | 6 Roadmap | `/clients/[id]/roadmap`: phases, owner, deadline, request implementation |
 | PDFs (steps 1, 2, 3, 5, 6 + pack) | `/clients/[id]/documents`: generate, submit for review, approve, release, download; linked from the inventory and the roadmap |
 

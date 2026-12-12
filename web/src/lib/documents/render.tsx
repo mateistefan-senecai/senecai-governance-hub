@@ -511,6 +511,9 @@ function SystemRecord({ sys }: { sys: SystemSnap }) {
     ["Stage", STAGE_LABEL[sys.stage] ?? sys.stage],
   ];
   if (sys.description) rows.splice(1, 0, ["How it works", sys.description]);
+  if (sys.productUrl) rows.splice(sys.description ? 2 : 1, 0, ["Product link", sys.productUrl]);
+  const at = (label: string) => rows.findIndex(([l]) => l === label);
+  if (sys.usedBy?.length) rows.splice(at("Area of use"), 0, ["Used by", <Chips key="u" items={sys.usedBy} />]);
   return (
     <View>
       <Spec rows={rows} />

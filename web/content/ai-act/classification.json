@@ -15,15 +15,15 @@
           "options": [
             {
               "id": "built",
-              "label": "Built by the company"
-            },
-            {
-              "id": "bought",
-              "label": "Bought from a supplier"
+              "label": "Built by the company, from scratch or on open-source models"
             },
             {
               "id": "embedded",
-              "label": "A third-party model built into the company's own product or tool"
+              "label": "Built by the company on a third-party model or AI service (e.g. through the OpenAI, Anthropic or Google API)"
+            },
+            {
+              "id": "bought",
+              "label": "Bought or licensed from a supplier and used as it is"
             }
           ]
         },
@@ -137,7 +137,7 @@
           "type": "multi",
           "optional": true,
           "fromSystem": "affectedGroups",
-          "text": "Who uses it or is affected by it",
+          "text": "Who is affected by it",
           "options": [
             {
               "id": "students",
@@ -156,6 +156,10 @@
               "label": "The company's own employees"
             },
             {
+              "id": "deployerStaff",
+              "label": "Staff of the organisations that use it (e.g. teachers, recruiters, doctors)"
+            },
+            {
               "id": "candidates",
               "label": "Job candidates"
             },
@@ -170,6 +174,10 @@
             {
               "id": "public",
               "label": "The general public"
+            },
+            {
+              "id": "other",
+              "label": "Someone else (describe it)"
             }
           ]
         },
@@ -406,7 +414,8 @@
               }
             ]
           },
-          "text": "Does the system try to change what people decide or do, for example by nudging, persuading or personalising content or offers, in ways they might not notice or fully understand?"
+          "text": "Does the system try to change what people decide or do, for example by nudging, persuading or personalising content or offers, in ways they might not notice or fully understand?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.influenceHarm",
@@ -432,7 +441,8 @@
               }
             ]
           },
-          "text": "Could that influence lead people to decisions they would not otherwise take, in a way that could cause them or others significant harm (financial, physical or psychological)?"
+          "text": "Could that influence lead people to decisions they would not otherwise take, in a way that could cause them or others significant harm (financial, physical or psychological)?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.vulnerableExploit",
@@ -461,7 +471,8 @@
               }
             ]
           },
-          "text": "It is used by or on children or people in vulnerable situations. Could it take advantage of that to steer them towards choices that could significantly harm them?"
+          "text": "It is used by or on children or people in vulnerable situations. Could it take advantage of that to steer them towards choices that could significantly harm them?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.scoring",
@@ -503,7 +514,8 @@
               }
             ]
           },
-          "text": "Does it score, rate or profile individual people based on their behaviour or characteristics?"
+          "text": "Does it score, rate or profile individual people based on their behaviour or characteristics?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.scoringUse",
@@ -539,7 +551,8 @@
               }
             ]
           },
-          "text": "Could that score lead to people being treated worse in a context unrelated to where the data was collected, or in a way out of proportion to their behaviour?"
+          "text": "Could that score lead to people being treated worse in a context unrelated to where the data was collected, or in a way out of proportion to their behaviour?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.crime",
@@ -583,7 +596,8 @@
               }
             ]
           },
-          "text": "Does the system assess or predict how likely a person is to commit an offence?"
+          "text": "Does the system assess or predict how likely a person is to commit an offence?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.crimeBasis",
@@ -609,7 +623,8 @@
               }
             ]
           },
-          "text": "Does that assessment rely only on profiling or on personality traits, rather than supporting a person's assessment based on objective, verifiable facts linked to a criminal activity?"
+          "text": "Does that assessment rely only on profiling or on personality traits, rather than supporting a person's assessment based on objective, verifiable facts linked to a criminal activity?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.intimate",
@@ -637,7 +652,8 @@
               }
             ]
           },
-          "text": "Could it produce sexually explicit or intimate content of a real, identifiable person without their consent, or sexual content involving children, without safeguards that reliably prevent this?"
+          "text": "Could it produce sexually explicit or intimate content of a real, identifiable person without their consent, or sexual content involving children, without safeguards that reliably prevent this?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.faces",
@@ -665,7 +681,8 @@
               }
             ]
           },
-          "text": "Does the system collect facial images in bulk from the internet or from CCTV footage to create or expand a facial recognition database?"
+          "text": "Does the system collect facial images in bulk from the internet or from CCTV footage to create or expand a facial recognition database?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.emotionsWhere",
@@ -736,7 +753,8 @@
               }
             ]
           },
-          "text": "Is it used there solely for medical or safety reasons, for example detecting a driver's fatigue?"
+          "text": "Is it used there solely for medical or safety reasons, for example detecting a driver's fatigue?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.biocat",
@@ -764,7 +782,8 @@
               }
             ]
           },
-          "text": "Does the system use biometric data (face, voice, fingerprints, gait…) to sort people into groups?"
+          "text": "Does the system use biometric data (face, voice, fingerprints, gait…) to sort people into groups?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.biocatSensitive",
@@ -790,7 +809,8 @@
               }
             ]
           },
-          "text": "Is that used to deduce or infer people's race, political opinions, trade-union membership, religious or philosophical beliefs, sex life or sexual orientation?"
+          "text": "Is that used to deduce or infer people's race, political opinions, trade-union membership, religious or philosophical beliefs, sex life or sexual orientation?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.rbi",
@@ -828,7 +848,8 @@
               }
             ]
           },
-          "text": "Is the system used by or for law enforcement to identify people at a distance, in real time, in places open to the public?"
+          "text": "Is the system used by or for law enforcement to identify people at a distance, in real time, in places open to the public?",
+          "unsure": "Not sure"
         },
         {
           "id": "p.rbiException",
@@ -854,7 +875,8 @@
               }
             ]
           },
-          "text": "Is that use limited to searching for specific victims or missing persons, preventing an imminent threat to life or a terrorist attack, or locating suspects of serious crimes, with prior authorisation?"
+          "text": "Is that use limited to searching for specific victims or missing persons, preventing an imminent threat to life or a terrorist attack, or locating suspects of serious crimes, with prior authorisation?",
+          "unsure": "Not sure"
         }
       ]
     },
@@ -1353,7 +1375,8 @@
                     ]
                   }
                 ]
-              }
+              },
+              "help": "e.g. identifying people in a crowd or in video footage from their face. Unlocking a phone or checking that a person is who they claim to be is verification, not identification."
             },
             {
               "id": "1b",
@@ -1375,7 +1398,8 @@
                     ]
                   }
                 ]
-              }
+              },
+              "help": "e.g. sorting people by apparent ethnicity, gender or age from images or voice."
             },
             {
               "id": "1c",
@@ -1397,7 +1421,8 @@
                     ]
                   }
                 ]
-              }
+              },
+              "help": "e.g. inferring whether customers, students or staff are stressed, bored or angry from their face or voice."
             },
             {
               "id": "2",
@@ -1409,7 +1434,8 @@
                   "infrastructure",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. software that controls or protects an electricity grid, water network, traffic lights or a data centre's core network."
             },
             {
               "id": "3a",
@@ -1421,7 +1447,8 @@
                   "education",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. ranking or filtering applications to a school, university or course."
             },
             {
               "id": "3b",
@@ -1433,7 +1460,8 @@
                   "education",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. grading tests or homework, giving feedback on learning, or producing reports on students' progress or results, including reports a teacher reviews."
             },
             {
               "id": "3c",
@@ -1445,7 +1473,8 @@
                   "education",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. recommending which level, track or course a student should be placed in."
             },
             {
               "id": "3d",
@@ -1457,7 +1486,8 @@
                   "education",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. proctoring software that flags cheating during exams."
             },
             {
               "id": "4a",
@@ -1469,7 +1499,8 @@
                   "employment",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. writing or targeting job ads, parsing or screening CVs, matching candidates to roles, ranking, scoring or profiling candidates, or analysing interviews."
             },
             {
               "id": "4b",
@@ -1481,7 +1512,8 @@
                   "employment",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. evaluating employees' performance, allocating shifts or tasks by behaviour or traits, monitoring workers, or supporting promotion or dismissal decisions."
             },
             {
               "id": "5a",
@@ -1493,7 +1525,8 @@
                   "publicServices",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. a public authority's tool that checks who is entitled to social benefits, healthcare or housing support."
             },
             {
               "id": "5b",
@@ -1505,7 +1538,8 @@
                   "finance",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. scoring loan or credit applicants, or deciding credit limits. Detecting fraud is not covered."
             },
             {
               "id": "5c",
@@ -1518,7 +1552,8 @@
                   "health",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. pricing a life or health insurance policy for an individual."
             },
             {
               "id": "5d",
@@ -1531,7 +1566,8 @@
                   "health",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. sorting emergency calls by urgency, or triaging patients in an emergency department."
             },
             {
               "id": "6",
@@ -1543,7 +1579,8 @@
                   "lawEnforcement",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. tools used by or for the police to assess evidence or the risk that a person offends or becomes a victim."
             },
             {
               "id": "7",
@@ -1555,7 +1592,8 @@
                   "migration",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. assessing visa or asylum applications, or the risk a traveller poses at the border."
             },
             {
               "id": "8a",
@@ -1567,7 +1605,8 @@
                   "justice",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. a tool that helps judges or arbitrators research case law or apply the law to facts."
             },
             {
               "id": "8b",
@@ -1579,7 +1618,12 @@
                   "justice",
                   "other"
                 ]
-              }
+              },
+              "help": "e.g. targeting political messages at voters to influence how they vote. Tools that only organise, optimise or structure a campaign, whose output voters do not see directly, are not covered."
+            },
+            {
+              "id": "notSure",
+              "label": "Not sure"
             },
             {
               "id": "none",
@@ -1587,7 +1631,29 @@
               "exclusive": true
             }
           ],
-          "help": "Only the purposes that match the system's areas of use are listed."
+          "help": "Read the examples under each purpose: they describe what the law covers in everyday terms. If you are not sure whether your system does one of these, choose \"Not sure\" and the reviewer will check it with you."
+        },
+        {
+          "id": "hr.fraudOnly",
+          "type": "boolean",
+          "text": "Is the system used only to detect fraud, for example in payments, claims or accounts?",
+          "help": "Annex III expressly leaves out AI systems used to detect financial fraud.",
+          "citation": "Annex III, point 5(b)",
+          "showIf": {
+            "all": [
+              {
+                "q": "use.areas",
+                "has": "finance"
+              },
+              {
+                "q": "hr.annexIII",
+                "hasAny": [
+                  "none",
+                  "notSure"
+                ]
+              }
+            ]
+          }
         },
         {
           "id": "hr.profiling",
@@ -2077,6 +2143,74 @@
       "rationale": "Use by non-EU public authorities or international organisations under international cooperation agreements is outside the AI Act, subject to adequate safeguards."
     },
     {
+      "id": "prohibited.unsure",
+      "when": {
+        "any": [
+          {
+            "q": "p.influence",
+            "is": "unsure"
+          },
+          {
+            "q": "p.influenceHarm",
+            "is": "unsure"
+          },
+          {
+            "q": "p.vulnerableExploit",
+            "is": "unsure"
+          },
+          {
+            "q": "p.scoring",
+            "is": "unsure"
+          },
+          {
+            "q": "p.scoringUse",
+            "is": "unsure"
+          },
+          {
+            "q": "p.crime",
+            "is": "unsure"
+          },
+          {
+            "q": "p.crimeBasis",
+            "is": "unsure"
+          },
+          {
+            "q": "p.intimate",
+            "is": "unsure"
+          },
+          {
+            "q": "p.faces",
+            "is": "unsure"
+          },
+          {
+            "q": "p.emotionsMedical",
+            "is": "unsure"
+          },
+          {
+            "q": "p.biocat",
+            "is": "unsure"
+          },
+          {
+            "q": "p.biocatSensitive",
+            "is": "unsure"
+          },
+          {
+            "q": "p.rbi",
+            "is": "unsure"
+          },
+          {
+            "q": "p.rbiException",
+            "is": "unsure"
+          }
+        ]
+      },
+      "add": {
+        "attention": "The company was not sure how to answer one or more prohibited-practice screening questions (Art. 5). Go through them with the company before confirming the classification."
+      },
+      "citation": "Art. 5",
+      "rationale": "The company answered \"Not sure\" to at least one prohibited-practice screening question. This is not a finding: the reviewer must assess those questions before confirming the classification."
+    },
+    {
       "id": "prohibited.a",
       "when": {
         "q": "p.influenceHarm",
@@ -2319,6 +2453,18 @@
       },
       "citation": "Art. 6(1)(b)",
       "rationale": "The product is covered by Annex I legislation but does not require third-party conformity assessment, so Art. 6(1) does not make it high-risk."
+    },
+    {
+      "id": "hr.annexIII.notSure",
+      "when": {
+        "q": "hr.annexIII",
+        "has": "notSure"
+      },
+      "add": {
+        "attention": "The company is not sure whether the system serves one of the Annex III purposes. Check its purpose against Annex III with the company before confirming the classification. If it falls under Annex III and is not high-risk under Art. 6(3), it must still document that assessment and register (Art. 6(4), Art. 49(2))."
+      },
+      "citation": "Art. 6(2)–(4), Annex III",
+      "rationale": "The company could not say whether the system serves a purpose listed in Annex III. The classification treats it as not listed until the reviewer checks it."
     },
     {
       "id": "hr.annexIII",
@@ -2643,6 +2789,75 @@
       "citation": "Art. 6(1)",
       "rationale": "The Art. 6(3) derogation only concerns Annex III. The system remains high-risk under Art. 6(1).",
       "silent": true
+    },
+    {
+      "id": "hr.annexIII.area",
+      "when": {
+        "all": [
+          {
+            "q": "use.areas",
+            "hasAny": [
+              "education",
+              "employment",
+              "finance",
+              "publicServices",
+              "health",
+              "biometrics",
+              "infrastructure",
+              "lawEnforcement",
+              "migration",
+              "justice"
+            ]
+          },
+          {
+            "q": "hr.annexIII",
+            "hasAny": [
+              "none",
+              "notSure"
+            ]
+          },
+          {
+            "not": {
+              "out": "highRisk",
+              "is": true
+            }
+          },
+          {
+            "not": {
+              "all": [
+                {
+                  "q": "hr.fraudOnly",
+                  "is": true
+                },
+                {
+                  "not": {
+                    "q": "use.areas",
+                    "hasAny": [
+                      "education",
+                      "employment",
+                      "publicServices",
+                      "health",
+                      "biometrics",
+                      "infrastructure",
+                      "lawEnforcement",
+                      "migration",
+                      "justice"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "set": {
+        "art6_3Exempt": true
+      },
+      "add": {
+        "attention": "The system is used in an area that Annex III covers, but no Annex III purpose was ticked. The Art. 6(4) duty is added on that basis: check the system's purpose against the Annex III points for that area before confirming."
+      },
+      "citation": "Art. 6(3)–(4), Art. 49(2), Annex III",
+      "rationale": "The system is used in an area covered by Annex III and is not high-risk. A system in an Annex III area that is not high-risk must document the assessment that shows why, before it is placed on the market or put into service, and be registered (Art. 6(4), Art. 49(2)). Systems used only to detect financial fraud are left out (Annex III, point 5(b))."
     },
     {
       "id": "hr.rightsImpact",

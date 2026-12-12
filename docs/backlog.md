@@ -22,9 +22,8 @@ item that has become relevant. Remove an item when it is done.
   AI drafting is added once the AI provider is decided.
 
 - **Product name: Actum** (1 Dec 2026): "Actum by SenecAI · Your AI Act compliance
-  workspace". The app, emails and PDFs say Actum. Still to rename: the "Hub" wording in the
-  legal content (`content/ai-act/applicability.json`, e.g. "Not covered by the Hub yet"),
-  in the next content version; the spec documents; the Vercel project and the repository, if
+  workspace". The app, emails and PDFs say Actum. Still to rename: the spec documents
+  (the legal content says Actum since draft.9); the Vercel project and the repository, if
   wanted. The app moved to https://actum.senecai.eu on 4 Dec 2026 (landing page at `/`, the
   platform behind it); the old `senecai-governance-hub.vercel.app` address is to redirect there
   once the domain is on the platform project.
@@ -37,7 +36,8 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
 - White-labelling of PDFs (full, or a "powered by" line; PDFs currently keep a small
   "Governance Hub" mention).
 - AI provider and hosting for AI drafting (no-training, EU processing). AI drafting of PDF
-  narratives waits on this.
+  narratives waits on this. For the inventory pre-fill the product owner chose Claude
+  (12 Dec 2026); EU-only processing is still open (see the pilot feedback section).
 - Responsibility for approved documents and when a draft counts as legal work product.
 
 ## Decided on 26 Nov 2026 (to build)
@@ -78,39 +78,50 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
   Still to do: reflect it in the spec documents (the permission matrix in the concept note
   §3 and the gap-assessment step in the product spec) in their Word files.
 
-## Found in the first demo (8 Dec 2026)
+## Pilot feedback, decided on 12 Dec 2026
 
-- **Annex III recruitment systems classified without the Art. 6(4) duty.** Pilot client ReLoop.me
-  has three systems used in HR and recruitment (Profile Intel, Role Intel API, Role Intel), all
-  classified limited risk. The product owner's reading: all three fall under Annex III point 4
-  (employment) and are not high-risk only through the Art. 6(3) derogation, so each must carry
-  "Document the Art. 6(3) assessment and register the system" (Art. 6(4), Art. 49(2)). Only Role
-  Intel got it; Profile Intel and Role Intel API have only their Art. 50 obligation. To do: open
-  the two systems' classification answers and find why the Annex III point 4 test did not match
-  (the client's answers, the question wording, or the area-to-purpose mapping in
-  `content/ai-act/classification.json`); fix the content in a new version if the questionnaire
-  is at fault, and reopen the classification of the affected systems. While there, check the
-  profiling question for all three: an Annex III system that profiles people cannot use the
-  derogation and is high-risk (Art. 6(3), last subparagraph). Profile Intel analyses a person's CV.
-  Note: Role Intel API's record says it "reads roles, never people" and its terms prohibit using the
-  output to rank, screen or reject candidates; its classification reads "Not listed in Annex III"
-  with an Art. 7 flag for the reviewer. Weigh that when deciding whether it is an Annex III system.
-  On hold (8 Dec 2026).
+Consolidated in `docs/feedback/2026-12-feedback-consolidat.md` (demos with ReLoop.me and
+Classmap, Ștefan's notes, the product owner's notes).
 
-- **Product owner's notes after the demo** (8 Dec 2026, not yet scheduled):
-  - Remove the AI literacy obligation (Art. 4) from the per-system evaluation: it applies to the
-    company as a whole and belongs at company level only.
-  - Add a "Back" button on the AI system page (`/clients/[clientId]/systems/...`, the page with
-    "Edit record" and "Reclassify") that returns to the client's AI inventory (confirmed 8 Dec 2026).
-  - Where obligations are counted, also say for how many systems, e.g. "5 obligations across
-    3 systems": the inventory's "Open obligations" figure and the Gap assessment page's
-    "Obligations" figure (confirmed 8 Dec 2026).
-  - Fold the applicability check into the AI inventory, which gets an "information about the
-    company" part filled in before the first system.
-  - Streamline collecting data about each AI system. Suggestion from the pilot client: gather
-    relevant data from the company's website. If built, it may only pre-fill inventory fields
-    for the user to confirm; classification stays on the user's answers (deterministic, no AI).
-  - Streamline the evidence and gap-assessment steps.
+Built (content draft.9 and the app):
+- **Art. 6(3) rule:** a system used in an Annex III area that is not high-risk carries the
+  Art. 6(4) duty (document the assessment, register under Art. 49(2)), in every Annex III area;
+  the exception is a system used only to detect financial fraud. Annex III options have
+  plain-language examples and a "Not sure" option; the Art. 5 questions offer "Not sure"; a
+  flagged prohibited practice shows the full reason and the article link.
+  **To do after deploy:** reclassify the pilot systems at ReLoop.me (Profile Intel, Role Intel
+  API, Role Intel) and Classmap so they pick up the rule (the rule only applies on
+  reclassification). Still open, for the legal review: whether Classmap and Profile Intel profile
+  people (an Annex III system that profiles cannot use the derogation), and whether Role Intel
+  API ("reads roles, never people") is an Annex III system at all.
+- **Inventory form:** "what counts as an AI system" explainer; origin as three written-out
+  options; "who uses it" separate from "who is affected", with client staff and "other";
+  "how it works, technically" required; product link; several sectors per company.
+- **Optional pre-fill with Claude (2.10, pilot):** "Add an AI system" can be pre-filled from a
+  web page, pasted text or a PDF. It proposes descriptive fields only (never the classification),
+  the person checks and saves, each run is in the audit log, 30 runs per organisation per hour.
+  Shown only when `ANTHROPIC_API_KEY` is set. **To do:** set the key in Vercel; list Anthropic
+  as a subprocessor (Security & data page, DPA, GDPR documents); note that the Claude API offers
+  US or global processing, not EU-only, so it does not yet meet spec §12's EU-processing point
+  (no training on API data under Anthropic's commercial terms) — decide whether that is
+  acceptable for the pilot or wait for an EU option (e.g. Claude through a cloud provider's EU
+  region). Pilot clients should be told before they use it.
+- **Steps:** About the company (separate step) → AI inventory (central) → classification →
+  Obligation mapping (new page, with "Next") → Evidence & gap assessment (merged) → roadmap.
+  "Back to the inventory" on the system page; counts read "X obligations across Y systems";
+  Art. 4 AI literacy is company-level only.
+- **Other EU laws:** GDPR, NIS2, DORA, CRA and the Data Act moved out of the applicability check
+  into an optional questionnaire, "Find out which other EU laws apply to you".
+
+On hold (product owner, 12 Dec 2026):
+- 2.9 help texts on vague questions (importer, public body, influence).
+- 3.5 shorter classification sections 1 and 2 ("we need to think about how").
+- 2.11 Ștefan's recorded onboarding.
+- The legislative monitor, as a module inside the platform (not a separate product).
+- Product and positioning changes from the mentoring session.
+
+Rejected: a data-governance section and a limitations field on the inventory (2.5, 2.6),
+materials at intake (2.12), a quarterly reminder (3.9).
 
 ## Before real clients use the platform
 

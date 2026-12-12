@@ -60,6 +60,12 @@ export type Question = {
    * being asked. Enum values are lower-cased to match the option ids.
    */
   fromSystem?: SystemFactField;
+  /**
+   * Yes/no questions only: offer a third answer with this label (e.g. "Not
+   * sure"), stored as the string "unsure". Rules may test it with
+   * `{ q, is: "unsure" }`, typically to flag the reviewer.
+   */
+  unsure?: string;
 };
 
 export type Section = { id: string; title: string; intro?: string; questions: Question[] };
@@ -147,6 +153,13 @@ export type ContentBundle = {
   status: "DRAFT" | "PUBLISHED";
   notes: string;
   applicability: Questionnaire;
+  /**
+   * The optional check of other EU laws (GDPR, NIS2, DORA, CRA, Data Act):
+   * separate from the AI Act applicability check since draft 9. Its rules may
+   * also read the applicability answers (e.g. company size). Absent in
+   * earlier versions, where those laws were part of the applicability check.
+   */
+  otherLaws?: Questionnaire;
   classification: Questionnaire;
   obligations: ObligationDef[];
   dates: Record<string, DateDef>;
