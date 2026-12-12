@@ -7,6 +7,7 @@ import { getCurrentContent } from "@/lib/content/current";
 import { audit } from "@/lib/services/audit";
 import { ValidationError } from "@/lib/services/classification";
 import { runApplicability } from "@/lib/services/inventory";
+import { deleteClient, renameClient } from "@/lib/services/clients";
 import { receivesDemoRequests } from "@/lib/services/demo-requests";
 import { actor, parseAnswers, run, str } from "./run";
 
@@ -37,5 +38,28 @@ export async function submitApplicability(clientId: string, form: FormData) {
       await runApplicability(tx, actor(ctx), client, answers, await getCurrentContent(tx));
     });
     return { notice: "Applicability check saved." };
+  });
+}
+
+export async function renameClientAction(clientId: string, form: FormData) {
+  const ctx = await getCtx();
+  const back = `/clients/${clientId}/settings`;
+  await run(back, async () => {
+    assertAdmin(ctx);
+    const client = await withTenant(ctx, async (tx) => renameClient(tx, actor(ctx), await requireClient(tx, ctx, clientId), str(form, "name")));
+    return { notice: `Renamed to ${client.name}. PDFs generated from now on carry the new name; earlier versions keep the old one.` };
+  });
+}
+
+export async function deleteClientAction(clientId: string, form: FormData) {
+  const ctx = await getCtx();
+  await run(`/clients/${clientId}/settings`, async () => {
+    assertAdmin(ctx);
+    const name = await withTenant(ctx, async (tx) => {
+      const client = await requireClient(tx, ctx, clientId);
+      await deleteClient(tx, actor(ctx), client, str(form, "confirm"));
+      return client.name;
+    });
+    return { to: "/clients", notice: `${name} and all its data were deleted.` };
   });
 }

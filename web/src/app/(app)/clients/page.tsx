@@ -80,6 +80,7 @@ export default async function ClientsPage() {
                   <th className="px-4 py-3 font-semibold">High-risk</th>
                   <th className="px-4 py-3 font-semibold">Open obligations</th>
                   <th className="w-44 px-4 py-3 font-semibold">Readiness</th>
+                  {canAdmin(ctx) && <th className="px-4 py-3"><span className="sr-only">Settings</span></th>}
                 </tr>
               </thead>
               <tbody className="divide-y divide-hairline-light">
@@ -120,6 +121,16 @@ export default async function ClientsPage() {
                       <td className="px-4 py-3.5">
                         <ProgressBar percent={readiness(obligations)} showLabel />
                       </td>
+                      {canAdmin(ctx) && (
+                        <td className="px-4 py-3.5 text-right">
+                          <Link
+                            href={`/clients/${c.id}/settings`}
+                            className="whitespace-nowrap rounded-lg border border-hairline px-2.5 py-1 text-[11.5px] font-semibold text-muted transition-colors hover:border-gold hover:text-ink"
+                          >
+                            Settings
+                          </Link>
+                        </td>
+                      )}
                     </tr>
                   );
                 })}
