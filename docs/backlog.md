@@ -84,7 +84,7 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
   Note: Role Intel API's record says it "reads roles, never people" and its terms prohibit using the
   output to rank, screen or reject candidates; its classification reads "Not listed in Annex III"
   with an Art. 7 flag for the reviewer. Weigh that when deciding whether it is an Annex III system.
-  On hold (8 Dec 2026).
+  On hold (8 Dec 2026); reopened 12 Dec 2026, seen again in the Classmap demo (below).
 
 - **Product owner's notes after the demo** (8 Dec 2026, not yet scheduled):
   - Remove the AI literacy obligation (Art. 4) from the per-system evaluation: it applies to the
@@ -100,6 +100,44 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
     relevant data from the company's website. If built, it may only pre-fill inventory fields
     for the user to confirm; classification stays on the user's answers (deterministic, no AI).
   - Streamline the evidence and gap-assessment steps.
+
+## Found in the second demo (12 Dec 2026, Classmap)
+
+Pilot client Classmap (Cristi Irimiea): an AI assistant for teachers that turns teachers'
+recorded observations into reports on students; a wrapper over a third-party model. One system
+entered; result: limited risk, provider, Art. 50 only. Feedback doc:
+https://claude.ai/artifact/BewHbUdTpW5eWB8T7SvWui. The transcript covers only the first 30
+minutes (Documents, PDF and Cristi's conclusion are missing).
+
+- **Priority: Art. 6(3) duty missed again.** Classmap falls under Annex III point 3 (education)
+  and is not high-risk only through the Art. 6(3) derogation (the product owner's reading; an
+  Art. 6(3) memo was drafted with the client earlier), yet "Document the Art. 6(3) assessment and
+  register the system" was not generated. Same failure as ReLoop.me above: treat both as one
+  issue, no longer on hold. Unverified hypothesis: the client answered "no" to "Scores" under
+  "What the system does", and the education options of Annex III may only be asked after certain
+  capabilities, so the point 3 test never ran. Check `content/ai-act/classification.json`. Legal
+  question for the product owner: do the reports on students amount to profiling? If so the
+  derogation is unavailable (Art. 6(3), last subparagraph) and the system is high-risk. After the
+  review the client uploads the Art. 6(3) memo and its other documents. Recommendation: no demos
+  with Annex III systems until fixed.
+- **Plain-language help for "AI system"** in the inventory: keep the legal definition, add a
+  short explanation with examples (chatbot, scoring tool, wrapper over GPT).
+- **Origin (built / embedded):** add a note that a product built on a third-party model's API
+  is "built" and the company is the provider of the AI system.
+- **Split "Who uses it or is affected by it"** into users and affected people, and add the
+  client's staff (e.g. teachers) as an option. Also helps the Art. 26(7) logic. Content change:
+  new content version.
+- **Art. 5 screen:** keep the indirect wording; add a "Not sure" answer that flags the system
+  for the reviewer. The client also asked that these questions follow on more closely from the
+  inventory answers.
+- **Navigation:** a "Next: evidence" button after classification; review where AI inventory
+  sits in the menu (the client looked for it elsewhere).
+- **Client self-assessment** (product owner's idea in the demo): the client may mark an
+  obligation as met and upload a document, but this stays a proposed status until a named
+  reviewer confirms it.
+- **Positioning question (open, for the product owner):** the client saw the Hub as a tool for
+  lawyers rather than founders; for limited-risk startups the result is one transparency duty.
+  Not a spec change; raise when deciding the pitch.
 
 ## Before real clients use the platform
 
