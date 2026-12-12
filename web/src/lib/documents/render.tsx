@@ -96,9 +96,10 @@ const M = 44; // page margin (pt)
 
 const s = StyleSheet.create({
   // lineHeight is set on the content, not the Page: on the Page it stops fixed footers from printing.
+  // In points: a unitless value on a View resolves against the default 18pt font size, not 8.4pt.
   page: { fontFamily: F, fontSize: 8.4, fontWeight: 400, color: C.body, paddingTop: 92, paddingBottom: 64, paddingHorizontal: M },
   cover: { fontFamily: F, fontSize: 8.4, color: C.body, paddingTop: 44, paddingBottom: 64, paddingHorizontal: M },
-  body: { lineHeight: 1.45 },
+  body: { lineHeight: "12pt" },
   top: { position: "absolute", top: 34, left: M, right: M, flexDirection: "row", justifyContent: "space-between", alignItems: "center", borderBottomWidth: 1.1, borderBottomColor: C.ink, paddingBottom: 10 },
   topMeta: { fontSize: 6.4, letterSpacing: 0.9, textTransform: "uppercase", color: C.muted, textAlign: "right" },
   foot: { position: "absolute", bottom: 26, left: M, right: M, flexDirection: "row", justifyContent: "space-between", borderTopWidth: 0.6, borderTopColor: C.rule, paddingTop: 7, fontSize: 6, letterSpacing: 0.8, textTransform: "uppercase", color: C.faint },
