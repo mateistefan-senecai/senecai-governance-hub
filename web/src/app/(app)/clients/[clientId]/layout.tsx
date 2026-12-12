@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getCtx } from "@/lib/session";
 import { withTenant } from "@/lib/tenant";
-import { requireClient } from "@/lib/authz";
+import { canAdmin, requireClient } from "@/lib/authz";
 import { aiActApplies } from "@/lib/services/inventory";
 import { ClientNav } from "@/components/client-nav";
 
@@ -52,6 +52,7 @@ export default async function ClientLayout({ children, params }: LayoutProps<"/c
             { href: `${base}/documents`, label: "Documents", hint: closedHint ?? "PDF deliverables and their review", disabled: !open },
             { href: `${base}/team`, label: "Team", hint: "People and invitations" },
             { href: `${base}/audit`, label: "Audit log" },
+            ...(canAdmin(ctx) ? [{ href: `${base}/settings`, label: "Settings", hint: "Rename or delete the client" }] : []),
           ]}
         />
         {!open && (

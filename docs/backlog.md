@@ -77,6 +77,16 @@ Left open on purpose (26 Nov 2026: "they don't need to be decided now"):
   covers every step through to the roadmap and the PDF. Built (see `web/README.md`).
   Still to do: reflect it in the spec documents (the permission matrix in the concept note
   §3 and the gap-assessment step in the product spec) in their Word files.
+- **The combined pack becomes the "AI Act Compliance Report", the central deliverable.**
+  It is organised by AI system (an overview listing each system once, one chapter per system
+  with record, classification and obligations with assessment and evidence, then the
+  roadmap), listed first and highlighted on the Documents page; the five PDFs remain as
+  "individual modules". Built. Still to do: rename "combined pack" in the spec's Word files
+  (product spec §4 table and build stages).
+- **Rename and delete a client.** Org admin only, from the client's Settings page (also
+  linked from the client list). Deleting needs the client's name typed, removes all its data
+  and the audit entries about it, and leaves one entry: the client's name, who deleted it and
+  when. Built. Still to do: add it to the permission matrix (concept note §3).
 
 ## Pilot feedback, decided on 12 Dec 2026
 
