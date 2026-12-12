@@ -106,6 +106,10 @@ Built (content draft.9 and the app):
   (no training on API data under Anthropic's commercial terms) — decide whether that is
   acceptable for the pilot or wait for an EU option (e.g. Claude through a cloud provider's EU
   region). Pilot clients should be told before they use it.
+  **Decided (12 Dec 2026):** the product owner accepts this for the pilot; Anthropic is to be
+  listed as a subprocessor (Security & data page in the website repo, `actum-security.html`, the
+  DPA and the GDPR documents), alongside the move of the database and Vercel to Frankfurt (see
+  "Before real clients use the platform").
 - **Steps:** About the company (separate step) → AI inventory (central) → classification →
   Obligation mapping (new page, with "Next") → Evidence & gap assessment (merged) → roadmap.
   "Back to the inventory" on the system page; counts read "X obligations across Y systems";
@@ -130,12 +134,12 @@ materials at intake (2.12), a quarterly reminder (3.9).
   in Frankfurt (aws-eu-central-1) through Vercel Storage, connect it to the project, set the Function
   Region to Frankfurt (`fra1`), redeploy (an empty database gets migrations, content and demo data),
   then update the sub-processor table on the Security & data page (website repo,
-  `actum-security.html`). Save the demo requests first; keep the old database a week as backup.
+  `actum-security.html`), adding Anthropic (Claude, for the inventory pre-fill). Save the demo requests first; keep the old database a week as backup.
   Until then the pilot runs with test or fictitious data, as the Security & data page says.
 - The Vercel project is on the Hobby plan, which is for non-commercial use; move to Pro (also
   gives Vercel's DPA). Turn on two-factor authentication for the Neon and Vercel accounts.
 - Security & data page (actum.senecai.eu/security, published 7 Dec 2026) promises: a DPA on
-  request (prepare it, listing Vercel, Neon and Resend), deletion within 30 days after the end
+  request (prepare it, listing Vercel, Neon, Resend and Anthropic), deletion within 30 days after the end
   of a subscription, database access limited to one member of SenecAI's technical team.
 
 - Built on 26 Nov 2026 for the pilot: user invitations (with law firm workspaces opened
