@@ -1,6 +1,9 @@
 // The PDF deliverables of spec §4. Five of the six workflow steps produce a
 // PDF (the evidence step does not: its result appears in the gap assessment
-// as an evidence index), plus a combined pack.
+// as an evidence index), plus the AI Act Compliance Report that brings them
+// together. The report is the central deliverable and is listed first; the
+// five are its modules, for when only one part is needed (decided 12 Dec
+// 2026; the spec calls the report the "combined pack", kind PACK).
 
 import type { DocumentKind, DocumentState } from "@/generated/prisma/enums";
 
@@ -14,6 +17,14 @@ export type KindDef = {
 };
 
 export const DOCUMENT_KINDS: KindDef[] = [
+  {
+    kind: "PACK",
+    title: "AI Act Compliance Report",
+    step: "Full report · steps 1 to 6",
+    provisions: "Arts. 3 to 27, 43, 47 to 50, 72, 73; Annexes I and III",
+    description:
+      "The full report on where the company stands under the AI Act, under one cover and one review. An overview lists every AI system once; each system then has one chapter with its record, risk classification, and obligations with their assessment and evidence. The compliance roadmap closes the report.",
+  },
   {
     kind: "INVENTORY",
     title: "AI inventory",
@@ -54,19 +65,11 @@ export const DOCUMENT_KINDS: KindDef[] = [
     description:
       "Prioritised actions in phases, each tagged legal or technical, with owner, effort and status, and a path to request implementation.",
   },
-  {
-    kind: "PACK",
-    title: "Combined pack",
-    step: "All steps",
-    provisions: "Arts. 3 to 27, 43, 47 to 50, 72, 73; Annexes I and III",
-    description:
-      "All five deliverables in one PDF, under one cover and one review, organised by AI system: an overview lists every system once, then each system has one chapter with its record, risk classification, and obligations with their assessment and evidence. The roadmap closes the pack.",
-  },
 ];
 
 export const KIND_BY_ID = new Map(DOCUMENT_KINDS.map((k) => [k.kind, k]));
 
-/** The modules a pack contains, in workflow order. */
+/** The modules the report brings together, in workflow order. */
 export const MODULE_KINDS: Exclude<DocumentKind, "PACK">[] = ["INVENTORY", "CLASSIFICATION", "OBLIGATIONS", "GAP_ASSESSMENT", "ROADMAP"];
 
 export const STATE_LABEL: Record<DocumentState, string> = {

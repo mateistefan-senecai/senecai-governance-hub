@@ -311,7 +311,7 @@ export type RenderInput = {
 };
 
 function docId(input: RenderInput) {
-  const k = { INVENTORY: "INV", CLASSIFICATION: "CLS", OBLIGATIONS: "OBL", GAP_ASSESSMENT: "GAP", ROADMAP: "MAP", PACK: "PACK" }[input.kind];
+  const k = { INVENTORY: "INV", CLASSIFICATION: "CLS", OBLIGATIONS: "OBL", GAP_ASSESSMENT: "GAP", ROADMAP: "MAP", PACK: "REPORT" }[input.kind];
   const client = input.snapshot.client.name.split(/\s+/)[0].toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12) || "CLIENT";
   if (input.selfAssessment) return `SELF-${k}-${client}-${input.createdAt.toISOString().slice(0, 10).replace(/-/g, "")}`;
   return `DOC-${k}-${client}-v${input.version}`;
@@ -387,7 +387,7 @@ function Cover({ input }: { input: RenderInput }) {
       <View style={{ marginTop: 64, flexDirection: "row" }}>
         <View style={{ width: "74%" }}>
           <Text style={s.kicker}>
-            EU AI Act · {input.kind === "PACK" ? "Combined pack · deliverables 01–05" : `Deliverable ${String(index + 1).padStart(2, "0")} / 05`}
+            EU AI Act · {input.kind === "PACK" ? "Full report · modules 01–05" : `Module ${String(index + 1).padStart(2, "0")} / 05`}
           </Text>
           <Text style={s.h1}>{def.title}</Text>
           <Text style={{ fontSize: 10, color: C.muted, marginTop: 10, lineHeight: 1.5 }}>{def.description}</Text>
@@ -965,14 +965,14 @@ const SECTION: Record<Exclude<DocumentKind, "PACK">, (p: { snap: Snapshot; narra
   ROADMAP: RoadmapSection,
 };
 
-// ── Combined pack ─────────────────────────────────────────────────────────
+// ── AI Act Compliance Report (kind PACK) ──────────────────────────────────
 //
-// The pack is not the five deliverables one after another (which printed every
+// The report is not the five modules one after another (which printed every
 // system five times; changed 12 Dec 2026). It lists the systems once in an
 // overview, then gives each system one chapter: its record, its risk
 // classification, and its obligations with their assessment and evidence.
 // Company-wide obligations come once in the overview; the phased roadmap,
-// which plans across systems, closes the pack.
+// which plans across systems, closes the report.
 
 /** Obligations with their assessment in one table: what applies, to whom, from when, and where the company stands. */
 function ObligationAssessmentTable({ list }: { list: ObligationSnap[] }) {
@@ -1131,10 +1131,10 @@ function SystemChapter({ sys, index, total }: { sys: SystemSnap; index: number; 
 
 // ── Document ──────────────────────────────────────────────────────────────
 
-/** The pages of the pack: overview, one per system, roadmap. */
+/** The pages of the report: overview, one per system, roadmap. */
 function packPages(snap: Snapshot, narrative: Narrative): { key: string; title: string; body: ReactNode }[] {
   return [
-    { key: "overview", title: "Combined pack · overview", body: <PackOverview snap={snap} narrative={narrative} /> },
+    { key: "overview", title: "AI Act Compliance Report · overview", body: <PackOverview snap={snap} narrative={narrative} /> },
     ...snap.systems.map((x, i) => ({ key: `sys-${i}`, title: `${sysId(i)} · ${x.name}`, body: <SystemChapter sys={x} index={i} total={snap.systems.length} /> })),
     { key: "roadmap", title: "Compliance roadmap", body: <RoadmapSection snap={snap} narrative={narrative} /> },
   ];
