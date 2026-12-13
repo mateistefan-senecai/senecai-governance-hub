@@ -3,6 +3,20 @@
 Things agreed to deal with later. Check this list at the start of a session and raise any
 item that has become relevant. Remove an item when it is done.
 
+## To do now (product owner, 13 Dec 2026)
+
+1. **Move the platform to Frankfurt: database and Vercel.** The Neon database is in AWS US East 1
+   and the app runs in Vercel's `iad1`; both move to Frankfurt (Neon aws-eu-central-1, Vercel
+   Function Region `fra1`). Steps under "Move to the EU" below. The pilot clients (ReLoop.me,
+   Classmap, the test clients) now have data in the current database: copy it over
+   (`pg_dump` / `pg_restore`, then check logins, systems and documents) instead of starting from
+   an empty database, and keep the old database a week as backup.
+2. **List Anthropic as a subprocessor** (Security & data page in the website repo,
+   `actum-security.html`, the DPA and the GDPR documents), together with the region change.
+3. **Set `ANTHROPIC_API_KEY` in Vercel** and redeploy, to switch on the inventory pre-fill.
+4. **Reclassify the pilot systems** at ReLoop.me (Profile Intel, Role Intel API, Role Intel) and
+   Classmap, so they pick up the Art. 6(4) rule of content draft.9.
+
 ## Parked by the product owner
 
 - **Email notifications to clients**: done (1 Dec 2026). Resend is configured in Vercel
@@ -142,7 +156,7 @@ materials at intake (2.12), a quarterly reminder (3.9).
 - **Move to the EU (found 7 Dec 2026):** the app runs in Vercel's `iad1` (Washington, D.C.) and the
   Neon database in AWS US East 1 (N. Virginia). Before any real client data: create a Neon database
   in Frankfurt (aws-eu-central-1) through Vercel Storage, connect it to the project, set the Function
-  Region to Frankfurt (`fra1`), redeploy (an empty database gets migrations, content and demo data),
+  Region to Frankfurt (`fra1`), redeploy (an empty database gets migrations, content and demo data; copy the pilot clients' data over, see "To do now"),
   then update the sub-processor table on the Security & data page (website repo,
   `actum-security.html`), adding Anthropic (Claude, for the inventory pre-fill). Save the demo requests first; keep the old database a week as backup.
   Until then the pilot runs with test or fictitious data, as the Security & data page says.
