@@ -233,13 +233,14 @@ model AiSystem {
   /// Accountable owner inside the company.
   ownerName           String
   ownerRole           String?
-  origin              SystemOrigin
+  /// Null while the record is saved as incomplete (see src/lib/inventory-completeness.ts).
+  origin              SystemOrigin?
   supplier            String?
   dataCategories      String[]
   deploymentContext   String
-  useType             UseType
-  autonomy            Autonomy
-  stage               Stage
+  useType             UseType?
+  autonomy            Autonomy?
+  stage               Stage?
   affectedPersons     String?
   /// Structured facts the classification reads (ids from the content
   /// library's "facts" questions): areas of use, who is affected, and what

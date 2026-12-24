@@ -13,7 +13,8 @@ import {
   submitClassification,
   type RiskClass,
 } from "@/lib/services/classification";
-import { createSystem, updateSystem, type SystemInput } from "@/lib/services/inventory";
+import { createSystem, updateSystem, type SaveOptions, type SystemInput } from "@/lib/services/inventory";
+import { missingFields, missingSentence } from "@/lib/inventory-completeness";
 import { unknownFactValues } from "@/lib/content/facts";
 import { dispatchAfterCommit } from "@/lib/notify-dispatch";
 import { assessObligation } from "@/lib/services/assessment";
@@ -23,8 +24,10 @@ import { actor, parseAnswers, run, str, strOrNull } from "./run";
 import { USED_BY_LABEL } from "@/lib/labels";
 
 function systemInput(form: FormData): SystemInput {
-  const oneOf = <T extends string>(key: string, allowed: readonly T[]): T => {
+  // Empty stays empty (a record saved as incomplete); anything else must be an allowed value.
+  const oneOf = <T extends string>(key: string, allowed: readonly T[]): T | null => {
     const v = str(form, key) as T;
+    if (!v) return null;
     if (!allowed.includes(v)) throw new ValidationError(`Choose a value for "${key}".`);
     return v;
   };
@@ -66,15 +69,27 @@ async function assertFacts(tx: Parameters<typeof getCurrentContent>[0], input: S
   if (bad.length) throw new ValidationError("Some ticked options are no longer offered. Reload the page and try again.");
 }
 
+/** "Save as incomplete" sends intent=incomplete: only the name is required. */
+function saveOptions(form: FormData): SaveOptions {
+  return { incomplete: str(form, "intent") === "incomplete", copiedFrom: strOrNull(form, "copiedFrom") ?? undefined };
+}
+
 export async function createSystemAction(clientId: string, form: FormData) {
   const ctx = await getCtx();
-  await run(`/clients/${clientId}/systems/new`, async () => {
+  const opts = saveOptions(form);
+  await run(`/clients/${clientId}/systems/new${opts.copiedFrom ? `?from=${encodeURIComponent(opts.copiedFrom)}` : ""}`, async () => {
     const input = systemInput(form);
     const system = await withTenant(ctx, async (tx) => {
       const client = await requireClient(tx, ctx, clientId);
+      // A copy names a system of the same client (checked, so no other tenant's id lands in the audit trail).
+      if (opts.copiedFrom) await requireSystem(tx, ctx, clientId, opts.copiedFrom);
       await assertFacts(tx, input);
-      return createSystem(tx, actor(ctx), client, input);
+      return createSystem(tx, actor(ctx), client, input, opts);
     });
+    const missing = missingFields(system);
+    if (missing.length) {
+      return { to: `/clients/${clientId}/inventory`, notice: `${system.name} saved as incomplete. Still missing: ${missingSentence(missing)}.` };
+    }
     return { to: `/clients/${clientId}/systems/${system.id}/classify`, notice: `${system.name} added. Next, classify it.` };
   });
 }
@@ -86,11 +101,16 @@ export async function updateSystemAction(clientId: string, systemId: string, for
     const updated = await withTenant(ctx, async (tx) => {
       const { system } = await requireSystem(tx, ctx, clientId, systemId);
       await assertFacts(tx, input);
-      return updateSystem(tx, actor(ctx), system, input);
+      return updateSystem(tx, actor(ctx), system, input, saveOptions(form));
     });
+    const missing = missingFields(updated);
     return {
       to: `/clients/${clientId}/systems/${systemId}`,
-      notice: updated.classificationStale ? "Saved. The change reopens the classification." : "Saved.",
+      notice: missing.length
+        ? `Saved as incomplete. Still missing: ${missingSentence(missing)}.`
+        : updated.classificationStale
+          ? "Saved. The change reopens the classification."
+          : "Saved.",
     };
   });
 }

@@ -5,7 +5,9 @@ import { getCurrentContent } from "@/lib/content/current";
 import { aiActApplies, applicabilityResult } from "@/lib/services/inventory";
 import { FindingsList } from "@/components/findings-list";
 import { submitApplicability } from "@/lib/actions/clients";
-import { QuestionnaireForm } from "@/components/questionnaire-form";
+import { CompanyForm } from "@/components/company-form";
+import { prefillCompanyAction } from "@/lib/actions/prefill";
+import { prefillConfigured } from "@/lib/prefill/claude";
 import { PageHeader } from "@/components/ui/page-header";
 import { Panel } from "@/components/ui/panel";
 import { Button } from "@/components/ui/button";
@@ -39,11 +41,13 @@ export default async function ApplicabilityPage({ params }: PageProps<"/clients/
         }
       />
       <div className="grid gap-6 p-8 xl:grid-cols-[minmax(0,1fr)_380px] xl:items-start">
-        <QuestionnaireForm
+        <CompanyForm
           questionnaire={content.applicability}
           initial={normaliseAnswers(content.applicability, (client.profile as Answers | null) ?? {})}
           action={submitApplicability.bind(null, client.id)}
           submitLabel={result ? "Re-run the check" : "Run the check"}
+          prefillAction={prefillCompanyAction.bind(null, client.id)}
+          prefillEnabled={prefillConfigured()}
         />
 
         <div className="space-y-4 xl:sticky xl:top-6">

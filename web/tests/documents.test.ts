@@ -12,7 +12,7 @@ import { withTenant, withUser, type Tx } from "../src/lib/tenant";
 import { ForbiddenError } from "../src/lib/authz";
 import { loadBundleFromDisk } from "../src/lib/content/load";
 import { ValidationError } from "../src/lib/services/classification";
-import { updateSystem, type SystemInput } from "../src/lib/services/inventory";
+import { createSystem, updateSystem, type SystemInput } from "../src/lib/services/inventory";
 import { assessObligation } from "../src/lib/services/assessment";
 import { refreshDocuments } from "../src/lib/documents/freshness";
 import { documentStore } from "../src/lib/documents/store";
@@ -225,5 +225,26 @@ test("approving checks the inputs again, even if nothing flagged the document", 
     // A change that bypasses the services (and so the outdated hook).
     await tx.aiSystem.updateMany({ where: { name: "Marketing Copy Generator" }, data: { purpose: "Drafts all customer letters." } });
     await assert.rejects(transitionDocument(tx, a.reviewer, a.clientId, doc.id, "approve"), /changed after it was generated/);
+  });
+});
+
+test("the inventory PDF lists a system saved as incomplete, with what is missing", async () => {
+  await scenario(async (tx, a) => {
+    const client = await tx.client.findUniqueOrThrow({ where: { id: a.clientId } });
+    const template = await tx.aiSystem.findFirstOrThrow({ where: { name: "Fraud Detection Alerts" } });
+    await createSystem(
+      tx, a.admin, client,
+      { ...input(template), name: "Unfinished tool", purpose: "", ownerName: "", origin: null, useType: null, autonomy: null, stage: null },
+      { incomplete: true },
+    );
+    const doc = await generateDocument(tx, a.reviewer, a.clientId, "INVENTORY");
+    const row = await tx.document.findUniqueOrThrow({ where: { id: doc.id } });
+    const sys = (row.snapshot as { systems: { name: string; missing?: string[] }[] }).systems.find((s) => s.name === "Unfinished tool")!;
+    assert.deepEqual(sys.missing, ["intended purpose", "origin", "accountable owner", "use", "autonomy", "stage"]);
+    assert.ok(JSON.stringify(row.narrative).includes("incomplete"));
+    // Complete systems carry no "missing" key, so their snapshots keep the same hash as before.
+    assert.equal((row.snapshot as { systems: { name: string; missing?: string[] }[] }).systems.find((s) => s.name === "Fraud Detection Alerts")!.missing, undefined);
+    const pdf = await readDocumentPdf(tx, "REVIEWER", a.clientId, doc.id);
+    assert.ok(pdf);
   });
 });

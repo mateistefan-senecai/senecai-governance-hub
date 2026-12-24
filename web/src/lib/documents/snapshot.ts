@@ -8,6 +8,7 @@
 // version, changes, the hash changes and the document is outdated
 // (concept note §6).
 
+import { missingFields } from "@/lib/inventory-completeness";
 import { createHash } from "node:crypto";
 import type { Tx } from "@/lib/tenant";
 import type { DocumentKind } from "@/generated/prisma/enums";
@@ -104,6 +105,8 @@ export type SystemSnap = {
    */
   usedBy?: string[];
   productUrl?: string;
+  /** Required fields still missing in a record saved as incomplete (labels). Absent when complete. */
+  missing?: string[];
   vendorDocuments: VendorDocSnap[];
   classification: ClassificationSnap | null;
   obligations: ObligationSnap[];
@@ -300,15 +303,15 @@ function systemSnap(rec: ClientRecord, s: ClientRecord["systems"][number], kind:
     name: s.name,
     purpose: s.purpose,
     ownerName: s.ownerName,
-    origin: s.origin,
+    origin: s.origin ?? "",
     supplier: s.supplier,
     description: withInventory ? s.description : null,
     ownerRole: withInventory ? s.ownerRole : null,
     dataCategories: withInventory ? s.dataCategories : [],
     deploymentContext: withInventory ? s.deploymentContext : "",
-    useType: withInventory ? s.useType : "",
-    autonomy: withInventory ? s.autonomy : "",
-    stage: withInventory ? s.stage : "",
+    useType: withInventory ? (s.useType ?? "") : "",
+    autonomy: withInventory ? (s.autonomy ?? "") : "",
+    stage: withInventory ? (s.stage ?? "") : "",
     affectedPersons: withInventory ? s.affectedPersons : null,
     areas: withInventory ? factLabelsOf(rec, "areas", s.areas) : [],
     affectedGroups: withInventory
@@ -317,6 +320,7 @@ function systemSnap(rec: ClientRecord, s: ClientRecord["systems"][number], kind:
         )
       : [],
     ...(withInventory ? recordExtras(s) : {}),
+    ...(missingFields(s).length ? { missing: missingFields(s) } : {}),
     capabilities: withInventory
       ? factLabelsOf(rec, "capabilities", s.capabilities).map((l, i) =>
           s.capabilities[i] === "other" && s.capabilitiesOther ? `Other: ${s.capabilitiesOther}` : l,

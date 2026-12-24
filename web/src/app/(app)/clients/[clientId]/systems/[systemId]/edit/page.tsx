@@ -10,9 +10,10 @@ import { systemFormFacts } from "@/lib/content/facts";
 export default async function EditSystemPage({ params }: PageProps<"/clients/[clientId]/systems/[systemId]/edit">) {
   const { clientId, systemId } = await params;
   const ctx = await getCtx();
-  const { system, content } = await withTenant(ctx, async (tx) => ({
+  const { system, content, classified } = await withTenant(ctx, async (tx) => ({
     ...(await requireSystem(tx, ctx, clientId, systemId)),
     content: await getCurrentContent(tx),
+    classified: (await tx.classification.count({ where: { systemId } })) > 0,
   }));
   return (
     <>
@@ -28,6 +29,7 @@ export default async function EditSystemPage({ params }: PageProps<"/clients/[cl
           submitLabel="Save changes"
           cancelHref={`/clients/${clientId}/systems/${system.id}`}
           facts={systemFormFacts(content.classification)}
+          allowIncomplete={!classified}
         />
       </div>
     </>

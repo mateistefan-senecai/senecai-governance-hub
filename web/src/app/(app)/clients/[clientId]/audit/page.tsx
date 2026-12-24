@@ -11,6 +11,8 @@ const ACTION_LABEL: Record<string, string> = {
   "applicability.run": "Company information saved (applicability check)",
   "otherLaws.run": "Other EU laws checked",
   "system.prefill": "AI system details proposed by AI from the client's material (not saved)",
+  "system.discover": "AI systems proposed by AI from the client's website (not saved)",
+  "company.prefill": "Company answers proposed by AI from the client's material (not saved)",
   "system.created": "AI system added",
   "system.updated": "AI system edited",
   "system.updated.reclassify": "AI system edited — classification reopened",

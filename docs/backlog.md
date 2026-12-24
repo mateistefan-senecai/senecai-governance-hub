@@ -11,9 +11,36 @@ item that has become relevant. Remove an item when it is done.
    one without the `DATABASE_FOR_ACTUM_` prefix, remove the script and those variables.
 2. **Anthropic as a subprocessor: done on the Security & data page** (website PR #52, 24 Dec 2026,
    with the Frankfurt region). Still to do: the DPA and the GDPR documents.
-3. **Set `ANTHROPIC_API_KEY` in Vercel** and redeploy, to switch on the inventory pre-fill.
+3. **Set `ANTHROPIC_API_KEY` in Vercel** and redeploy (postponed by the product owner, 24 Dec:
+   the Anthropic account needs prepaid credits first; $5–20 is plenty for the pilot, bought as the
+   company with its VAT number, auto-reload off). It switches on all three AI pre-fills: one
+   system, "Find on the website" and "About the company". None of them has run against the real
+   API yet (tested against a local mock only): try each once after the key is set.
 4. **Reclassify the pilot systems** (the product owner does it) at ReLoop.me (Profile Intel, Role Intel API, Role Intel) and
    Classmap, so they pick up the Art. 6(4) rule of content draft.9.
+5. **Upgrade Next.js** (found 24 Dec 2026): `npm audit` reports critical advisories for
+   next 16.0.0–16.4.4 (the app is on 16.3.2), among them remote code execution in the image
+   optimiser and in `next/og`. Upgrade to the first fixed 16.4.x, run the tests and the build,
+   deploy.
+
+## Data entry (product owner, 24 Dec 2026)
+
+Agreed and built (branch `claude/friendly-curie-wisngj`, not deployed yet):
+- **Save as incomplete**: only the name is required; the record shows "Incomplete" with what is
+  missing, cannot be classified until complete, and the inventory PDF lists it as
+  "Incomplete: data missing". A classified system's record must stay complete.
+- **Duplicate** a system (system page): the form opens filled in from it, without the name; the
+  classification is never copied. No client-level defaults (product owner: duplicate is enough).
+- **Spreadsheet import** (.xlsx template or CSV): every row is shown before saving; rows with
+  missing fields are saved as incomplete; names already in the inventory are unticked.
+- **Find AI systems on the website** (needs the Anthropic key): reads the home page and up to five
+  product pages, Claude proposes a list, the person ticks what to keep; kept ones are saved as
+  incomplete (the owner is never proposed).
+- **Pre-fill "About the company"** (needs the Anthropic key): Claude proposes answers from the
+  website or materials; only unanswered questions are filled; the applicability result still
+  comes from the rules.
+- Proposed but not chosen for now: a catalogue of common tools (ChatGPT, Copilot, …) as content
+  data; delegating one system to a colleague.
 
 ## Parked by the product owner
 

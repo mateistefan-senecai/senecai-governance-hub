@@ -11,6 +11,7 @@ import { audit, type Actor } from "./audit";
 import { refreshDocuments } from "@/lib/documents/freshness";
 import { notifyClient } from "./notifications";
 import { RISK_LABEL, roleList } from "@/lib/labels";
+import { missingFields, missingSentence } from "@/lib/inventory-completeness";
 
 export const RISK_CLASSES = ["PROHIBITED", "HIGH_RISK", "LIMITED", "MINIMAL", "OUT_OF_SCOPE"] as const;
 export type RiskClass = (typeof RISK_CLASSES)[number];
@@ -25,6 +26,10 @@ export async function submitClassification(
   rawAnswers: Answers,
   bundle: ContentBundle,
 ): Promise<Classification> {
+  const missingRecord = missingFields(system);
+  if (missingRecord.length) {
+    throw new ValidationError(`Complete the AI system record first: ${missingSentence(missingRecord)} still missing.`);
+  }
   // The system record answers the "facts" questions; it overrides anything submitted for them.
   if (missingFacts(bundle.classification, system).length) {
     throw new ValidationError("Complete the AI system record first (areas of use, who is affected, what it does).");

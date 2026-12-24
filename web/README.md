@@ -88,7 +88,7 @@ database**. Functions run in Frankfurt (`regions` in `vercel.json`). Environment
 | `AUTH_SECRET` | long random string |
 | `SEED_DEMO_DATA` | set to `false` once real clients use the platform |
 | `DB_SCHEMA` | optional, defaults to `hub` |
-| `ANTHROPIC_API_KEY` | optional; switches on the inventory pre-fill (Claude proposes the "Add an AI system" fields from a website, pasted text or a PDF). Without it the panel is hidden |
+| `ANTHROPIC_API_KEY` | optional; switches on the AI pre-fills: "Add an AI system" (one system from a page, pasted text or a PDF), "Find on the website" (the systems a site points to) and "About the company" (proposed answers). Without it they are hidden |
 | `PREFILL_MODEL` | optional, defaults to `claude-opus-5-5` |
 
 **Move to Frankfurt.** `scripts/move-to-eu.ts` copies the old database (N. Virginia) into the
@@ -139,7 +139,7 @@ decide anything.
 | Spec step | Where |
 |---|---|
 | Applicability check ("About the company") | `/clients/[id]/applicability`; a positive AI Act result opens the inventory. Other EU laws (GDPR, NIS2, DORA, CRA, Data Act) are an optional, separate questionnaire at `/clients/[id]/other-laws` |
-| 1 Inventory + vendor register | `/clients/[id]/inventory` (the main workspace), system page. "Add an AI system" can be pre-filled by Claude from the client's website, pasted text or a PDF (`src/lib/prefill/`): it only proposes descriptive fields, never the classification; the person checks and saves; each run is in the audit log |
+| 1 Inventory + vendor register | `/clients/[id]/inventory` (the main workspace), system page. "Add an AI system" can be pre-filled by Claude from the client's website, pasted text or a PDF (`src/lib/prefill/`): it only proposes descriptive fields, never the classification; the person checks and saves; each run is in the audit log. Faster entry: "Save as incomplete" (only the name; `src/lib/inventory-completeness.ts`, blocks classification), "Duplicate", spreadsheet import (`/systems/import`, `src/lib/import/`) and "Find on the website" (`/systems/discover`) |
 | 2 Classification | `/systems/[id]/classify`; reviewer confirms or overrides with a written reason |
 | 3 Obligation mapping | `/clients/[id]/obligations`: regenerated automatically from the effective classification; company-wide and per system, with why each applies. The system page links here after classification |
 | 4+5 Evidence & gap assessment (one step) | `/clients/[id]/gap-assessment`: every applicable obligation with its status and evidence (filters for missing evidence and evidence to rate); the reviewer assesses each one on its obligation page. `/evidence` redirects here |

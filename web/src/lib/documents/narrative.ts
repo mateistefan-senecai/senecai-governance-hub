@@ -46,6 +46,8 @@ function inventorySummary(s: Snapshot): Statement[] {
     },
     { text: `${b(`${classified} classified`)}${n - classified ? `, ${b(`${n - classified} not yet classified`)}` : ""}`, citations: [] },
   ];
+  const incomplete = s.systems.filter((x) => x.missing?.length).length;
+  if (incomplete) out.push({ text: `${b(plural(incomplete, "record"))} ${incomplete === 1 ? "is" : "are"} still ${b("incomplete")} (data missing)`, citations: [] });
   const deployer = s.systems.filter((x) => x.classification?.roles.includes("deployer")).length;
   const provider = s.systems.filter((x) => x.classification?.roles.includes("provider")).length;
   if (classified) {

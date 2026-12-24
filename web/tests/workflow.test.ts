@@ -12,7 +12,7 @@ import { withTenant, withUser, type Tx } from "../src/lib/tenant";
 import type { Answers } from "../src/lib/content/types";
 import { loadBundleFromDisk } from "../src/lib/content/load";
 import { overrideClassification, submitClassification, ValidationError } from "../src/lib/services/classification";
-import { applicabilityResult, runApplicability, runOtherLaws, updateSystem, type SystemInput } from "../src/lib/services/inventory";
+import { applicabilityResult, createSystem, importSystems, runApplicability, runOtherLaws, updateSystem, type SystemInput } from "../src/lib/services/inventory";
 import { assessObligation } from "../src/lib/services/assessment";
 import type { Actor } from "../src/lib/services/audit";
 
@@ -186,5 +186,50 @@ test("the other-laws check and the AI Act check keep each other's result, and sh
     assert.equal((rerun.profile as Answers)["co.size"], "medium");
     // Missing answers are refused.
     await assert.rejects(runOtherLaws(tx, actor, rerun, { "data.personal": true }, bundle), ValidationError);
+  });
+});
+
+test("a system saved as incomplete needs only its name, and cannot be classified until complete", async () => {
+  await scenario(async (tx, actor) => {
+    const template = await systemNamed(tx, "Credit Scoring Engine");
+    const client = await tx.client.findUniqueOrThrow({ where: { id: template.clientId } });
+    const blank: SystemInput = {
+      ...input(template), name: "Half-known tool", purpose: "", ownerName: "", deploymentContext: "", origin: null, useType: null,
+      autonomy: null, stage: null, areas: [], supplier: null,
+    };
+    await assert.rejects(createSystem(tx, actor, client, blank), ValidationError);
+    await assert.rejects(createSystem(tx, actor, client, { ...blank, name: "" }, { incomplete: true }), ValidationError);
+    const draft = await createSystem(tx, actor, client, blank, { incomplete: true });
+    assert.equal(draft.origin, null);
+    await assert.rejects(submitClassification(tx, actor, draft, {}, bundle), /Complete the AI system record first/);
+    const audit = await tx.auditEvent.findFirstOrThrow({ where: { entityId: draft.id, action: "system.created" } });
+    assert.equal((audit.after as Record<string, unknown>).savedIncomplete, true);
+    // Completing it later is an ordinary edit.
+    const done = await updateSystem(tx, actor, draft, { ...input(template), name: "Half-known tool" });
+    assert.equal(done.origin, template.origin);
+  });
+});
+
+test("a classified system cannot be saved back as incomplete", async () => {
+  await scenario(async (tx, actor) => {
+    const system = await systemNamed(tx, "Credit Scoring Engine");
+    await assert.rejects(updateSystem(tx, actor, system, { ...input(system), purpose: "" }, { incomplete: true }), /already classified/);
+  });
+});
+
+test("a spreadsheet import saves complete and incomplete rows, with the file named in the audit trail", async () => {
+  await scenario(async (tx, actor) => {
+    const template = await systemNamed(tx, "Credit Scoring Engine");
+    const client = await tx.client.findUniqueOrThrow({ where: { id: template.clientId } });
+    const created = await importSystems(
+      tx, actor, client,
+      [{ ...input(template), name: "Imported A" }, { ...input(template), name: "Imported B", origin: null, areas: [] }],
+      "systems.xlsx",
+    );
+    assert.equal(created.length, 2);
+    assert.equal(created[1].origin, null);
+    const audits = await tx.auditEvent.findMany({ where: { entityId: { in: created.map((c) => c.id) }, action: "system.created" } });
+    assert.ok(audits.every((a) => (a.after as Record<string, unknown>).importedFrom === "systems.xlsx"));
+    await assert.rejects(importSystems(tx, actor, client, [], "x.xlsx"), ValidationError);
   });
 });

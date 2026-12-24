@@ -6,7 +6,7 @@
 import { allQuestions } from "./engine";
 import type { Answers, Option, Question, Questionnaire, SystemFactField } from "./types";
 
-export type SystemFacts = Partial<Record<SystemFactField, string | string[]>>;
+export type SystemFacts = Partial<Record<SystemFactField, string | string[] | null>>;
 
 export function factQuestions(q: Questionnaire): Question[] {
   return allQuestions(q).filter((x) => x.fromSystem);

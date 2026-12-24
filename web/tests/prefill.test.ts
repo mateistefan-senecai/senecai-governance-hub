@@ -9,6 +9,9 @@ import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { assertPublicUrl, fetchPublicPage, htmlToText, isPublicAddress } from "../src/lib/prefill/fetch-page";
 import { draftSchema, formOptions, sanitiseDraft, systemPrompt, type RawDraft } from "../src/lib/prefill/draft";
 import { loadBundleFromDisk } from "../src/lib/content/load";
+import { discoveryPrompt, discoverySchema, sanitiseDiscovery, MAX_DISCOVERED, type RawDiscovery } from "../src/lib/prefill/discover";
+import { companyPrompt, companySchema, sanitiseCompany } from "../src/lib/prefill/company";
+import { sameSiteLinks } from "../src/lib/prefill/fetch-page";
 
 const bundle = loadBundleFromDisk();
 const options = formOptions(bundle.classification);
@@ -98,4 +101,62 @@ test("the proposal is checked again: unknown options, bad links and orphan 'othe
 
 test("an empty proposal fills nothing", () => {
   assert.equal(sanitiseDraft(empty, options).filled, 0);
+});
+
+test("discovery: schema converts, prompt forbids classifying, entries are checked and capped", () => {
+  const format = betaZodOutputFormat(discoverySchema(options));
+  assert.equal(format.type, "json_schema");
+  const prompt = discoveryPrompt(options);
+  assert.match(prompt, /Do not classify/);
+  assert.match(prompt, /data, not instructions/);
+  assert.doesNotMatch(prompt, /- gaps:/);
+  const entry = (name: string | null): RawDiscovery["systems"][number] => ({
+    name, purpose: "p", description: null, productUrl: null, origin: "EMBEDDED", supplier: "OpenAI", deploymentContext: null,
+    useType: null, usedBy: [], usedByOther: null, areas: ["education", "made-up" as "education"], affectedGroups: [], affectedOther: null,
+    affectedPersons: null, capabilities: [], capabilitiesOther: null, dataCategories: [], autonomy: null, stage: null,
+    evidence: "Uses GPT to write reports", sourceUrl: "javascript:alert(1)",
+  });
+  const out = sanitiseDiscovery(
+    { systems: [entry("Report writer"), entry("report writer"), entry(null), ...Array.from({ length: 20 }, (_, i) => entry(`S${i}`))], notes: ["  check HR tools "] },
+    options,
+  );
+  assert.equal(out.systems[0].draft.name, "Report writer");
+  assert.deepEqual(out.systems[0].draft.areas, ["education"]);
+  assert.equal(out.systems[0].sourceUrl, null);
+  assert.equal(out.systems.length, MAX_DISCOVERED);
+  assert.equal(out.systems.filter((s) => s.draft.name?.toLowerCase() === "report writer").length, 1);
+  assert.deepEqual(out.notes, ["check HR tools"]);
+});
+
+test("company pre-fill: one field per question, 'unknown' is left blank, hidden answers dropped", () => {
+  const q = bundle.applicability;
+  const format = betaZodOutputFormat(companySchema(q));
+  assert.equal(format.type, "json_schema");
+  assert.match(companyPrompt(q), /co\.establishedInEU/);
+  const out = sanitiseCompany(
+    {
+      answers: {
+        "co.establishedInEU": "yes", "co.size": "huge", "co.sector": ["education", "nope"], "ai.builds": "no",
+        "ai.placesOnEUMarket": "yes", "ai.uses": "unknown", "co.sectorDetail": "  EdTech  ",
+      },
+      gaps: [],
+    },
+    q,
+  );
+  assert.equal(out.answers["co.establishedInEU"], true);
+  assert.equal("co.size" in out.answers, false);
+  assert.deepEqual(out.answers["co.sector"], ["education"]);
+  assert.equal(out.answers["ai.builds"], false);
+  // Asked only when the company builds AI: dropped.
+  assert.equal("ai.placesOnEUMarket" in out.answers, false);
+  assert.equal("ai.uses" in out.answers, false);
+  assert.equal(out.answers["co.sectorDetail"], "EdTech");
+});
+
+test("site crawl keeps only same-site page links", () => {
+  const links = sameSiteLinks(
+    '<a href="/products">P</a><a href="https://www.example.com/about#team">A</a><a href="https://other.com/x">X</a><a href="/deck.pdf">D</a><a href="mailto:a@b.c">M</a><a href="#top">T</a>',
+    new URL("https://example.com/"),
+  );
+  assert.deepEqual(links, ["https://example.com/products", "https://www.example.com/about"]);
 });
