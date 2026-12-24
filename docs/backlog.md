@@ -18,10 +18,10 @@ item that has become relevant. Remove an item when it is done.
    API yet (tested against a local mock only): try each once after the key is set.
 4. **Reclassify the pilot systems** (the product owner does it) at ReLoop.me (Profile Intel, Role Intel API, Role Intel) and
    Classmap, so they pick up the Art. 6(4) rule of content draft.9.
-5. **Upgrade Next.js** (found 24 Dec 2026): `npm audit` reports critical advisories for
-   next 16.0.0–16.4.4 (the app is on 16.3.2), among them remote code execution in the image
-   optimiser and in `next/og`. Upgrade to the first fixed 16.4.x, run the tests and the build,
-   deploy.
+5. **Next.js upgraded to 16.5.3 (24 Dec 2026)**, which fixes the critical advisories of 16.3.2.
+   `npm audit` still lists high advisories in exceljs (its streaming reader, unused: the import
+   only loads files in memory) and in the `prisma` CLI's own dependencies (build-time only, not in
+   the running app); their fixes need major-version changes, so they wait for the next upgrade round.
 
 ## Data entry (product owner, 24 Dec 2026)
 
