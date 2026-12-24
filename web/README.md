@@ -76,18 +76,27 @@ the demo data (rolled back afterwards). The current samples are in
 ## Deploying (Vercel + Neon)
 
 The Vercel project's root directory is `web/`. Each build runs
-`prisma migrate deploy`, publishes the legal content, seeds demo data **only into an
-empty database**, then builds Next.js. Environment variables:
+`prisma migrate deploy`, builds Next.js, moves the data to Frankfurt if that is still to be
+done (below), publishes the legal content, and seeds demo data **only into an empty
+database**. Functions run in Frankfurt (`regions` in `vercel.json`). Environment variables:
 
 | Variable | |
 |---|---|
 | `DATABASE_URL` | pooled connection (set by the Neon integration) |
 | `DATABASE_URL_UNPOOLED` | direct connection, used by migrations (set by the Neon integration) |
+| `DATABASE_FOR_ACTUM_DATABASE_URL`, `DATABASE_FOR_ACTUM_DATABASE_URL_UNPOOLED` | the Frankfurt database; used in production instead of the two above when set |
 | `AUTH_SECRET` | long random string |
 | `SEED_DEMO_DATA` | set to `false` once real clients use the platform |
 | `DB_SCHEMA` | optional, defaults to `hub` |
 | `ANTHROPIC_API_KEY` | optional; switches on the inventory pre-fill (Claude proposes the "Add an AI system" fields from a website, pasted text or a PDF). Without it the panel is hidden |
 | `PREFILL_MODEL` | optional, defaults to `claude-opus-5-5` |
+
+**Move to Frankfurt.** `scripts/move-to-eu.ts` copies the old database (N. Virginia) into the
+Frankfurt one during the production build, in one transaction, and commits only if every table
+matches row for row; otherwise the build fails and the live version stays on the old database.
+It only reads the old database, and leaves the new one alone once the app has written to it.
+Nobody should work in the app while that build runs. Once the old database is deleted,
+reconnect the Frankfurt one without the prefix and remove the script and the `DATABASE_FOR_ACTUM_` variables.
 
 The app keeps its tables in their own PostgreSQL schema (`hub`), so it can share a
 database with other tables. The production database still holds the retired
