@@ -492,10 +492,10 @@ function SystemRecord({ sys }: { sys: SystemSnap }) {
   const c = sys.classification;
   const rows: [string, ReactNode][] = [
     ["Purpose", sys.purpose],
-    ["Origin", `${sys.origin === "BUILT" ? "Built in-house" : sys.origin === "BOUGHT" ? "Bought" : "Embedded third-party model"}${sys.supplier ? ` · supplier: ${sys.supplier}` : ""}`],
-    ["Use", USE_TYPE_LABEL[sys.useType] ?? sys.useType],
-    ["Owner", [sys.ownerName, sys.ownerRole].filter(Boolean).join(" · ")],
-    ["Deployment", sys.deploymentContext],
+    ["Origin", sys.origin ? `${sys.origin === "BUILT" ? "Built in-house" : sys.origin === "BOUGHT" ? "Bought" : "Embedded third-party model"}${sys.supplier ? ` · supplier: ${sys.supplier}` : ""}` : "—"],
+    ["Use", USE_TYPE_LABEL[sys.useType] ?? (sys.useType || "—")],
+    ["Owner", [sys.ownerName, sys.ownerRole].filter(Boolean).join(" · ") || "—"],
+    ["Deployment", sys.deploymentContext || "—"],
     ["Area of use", <Chips key="a" items={sys.areas} />],
     [
       "Affected",
@@ -507,15 +507,22 @@ function SystemRecord({ sys }: { sys: SystemSnap }) {
     ],
     ["Capabilities", <Chips key="c" items={sys.capabilities} hot />],
     ["Data", <Chips key="d" items={sys.dataCategories} />],
-    ["Autonomy", AUTONOMY_LABEL[sys.autonomy] ?? sys.autonomy],
-    ["Stage", STAGE_LABEL[sys.stage] ?? sys.stage],
+    ["Autonomy", AUTONOMY_LABEL[sys.autonomy] ?? (sys.autonomy || "—")],
+    ["Stage", STAGE_LABEL[sys.stage] ?? (sys.stage || "—")],
   ];
+  if (!sys.purpose) rows[0] = ["Purpose", "—"];
   if (sys.description) rows.splice(1, 0, ["How it works", sys.description]);
   if (sys.productUrl) rows.splice(sys.description ? 2 : 1, 0, ["Product link", sys.productUrl]);
   const at = (label: string) => rows.findIndex(([l]) => l === label);
   if (sys.usedBy?.length) rows.splice(at("Area of use"), 0, ["Used by", <Chips key="u" items={sys.usedBy} />]);
   return (
     <View>
+      {sys.missing?.length ? (
+        <View style={{ marginBottom: 8, padding: 8, borderLeftWidth: 2, borderLeftColor: C.bronze, backgroundColor: C.panel }}>
+          <Text style={s.strong}>Incomplete record: data missing</Text>
+          <Text>Still to be provided: {sys.missing.join(", ")}. The system is classified once the record is complete.</Text>
+        </View>
+      ) : null}
       <Spec rows={rows} />
       <Strip
         cells={
@@ -564,9 +571,13 @@ function InventorySection({ snap, narrative }: { snap: Snapshot; narrative: Narr
           rows={snap.systems.map((x, i) => [
             <Text key="i" style={s.cite}>{sysId(i)}</Text>,
             <Text key="n" style={s.strong}>{x.name}</Text>,
-            x.ownerName,
+            x.ownerName || "—",
             x.classification ? roleList(x.classification.roles) : "—",
-            x.classification ? `${RISK_LABEL[x.classification.riskClass] ?? x.classification.riskClass}${x.classification.status === "PRELIMINARY" ? " (prelim.)" : ""}` : "Not classified",
+            x.classification
+              ? `${RISK_LABEL[x.classification.riskClass] ?? x.classification.riskClass}${x.classification.status === "PRELIMINARY" ? " (prelim.)" : ""}`
+              : x.missing?.length
+                ? "Incomplete: data missing"
+                : "Not classified",
           ])}
         />
       )}

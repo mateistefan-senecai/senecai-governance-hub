@@ -11,12 +11,14 @@ type Sys = {
 export type NextStep = { label: string; urgent: boolean; href: string };
 
 /**
- * The one thing to do next on a system, in workflow order: classify,
+ * The one thing to do next on a system, in workflow order: complete the
+ * record (if saved as incomplete), classify,
  * review the classification, assess obligations, then work the roadmap.
  */
-export function nextStep(system: Sys, base: string, isReviewer: boolean): NextStep | null {
+export function nextStep(system: Sys, base: string, isReviewer: boolean, incomplete = false): NextStep | null {
   const href = `${base}/systems/${system.id}`;
   const current = system.classifications[0];
+  if (incomplete && !current) return { label: "Complete the record", urgent: true, href: `${href}/edit` };
   if (!current) return { label: "Classify", urgent: true, href: `${href}/classify` };
   if (system.classificationStale) return { label: "Reclassify — system changed", urgent: true, href: `${href}/classify` };
   if (current.status === "PRELIMINARY") {

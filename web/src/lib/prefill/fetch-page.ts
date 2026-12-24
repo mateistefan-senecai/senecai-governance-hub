@@ -20,7 +20,7 @@ const MAX_TEXT = 60_000;
 const MAX_REDIRECTS = 3;
 const TIMEOUT_MS = 10_000;
 
-export type FetchedPage = { url: string; title: string | null; text: string };
+export type FetchedPage = { url: string; title: string | null; text: string; /** Same-site links found on the page (absolute, without #fragment). */ links?: string[] };
 
 export function assertPublicUrl(raw: string): URL {
   let url: URL;
@@ -147,9 +147,60 @@ export async function fetchPublicPage(raw: string): Promise<FetchedPage> {
     const page = /html/i.test(res.type) ? htmlToText(body) : { title: null, text: body };
     const text = page.text.slice(0, MAX_TEXT).trim();
     if (text.length < 40) throw new ValidationError("The page has almost no text we can read (it may need JavaScript). Paste the text instead.");
-    return { url: url.toString(), title: page.title, text };
+    return { url: url.toString(), title: page.title, text, links: /html/i.test(res.type) ? sameSiteLinks(body, url) : [] };
   }
   throw new ValidationError("The address redirects too many times.");
+}
+
+/** Links on the page to the same host (www. ignored), deduplicated, without fragments. */
+export function sameSiteLinks(html: string, base: URL): string[] {
+  const host = base.hostname.replace(/^www\./, "");
+  const out = new Set<string>();
+  for (const m of html.matchAll(/<a\b[^>]*href=["']([^"'#][^"']*)["']/gi)) {
+    try {
+      const u = new URL(decode(m[1]), base);
+      if (!/^https?:$/.test(u.protocol) || u.hostname.replace(/^www\./, "") !== host) continue;
+      if (/\.(pdf|png|jpe?g|gif|svg|webp|zip|mp4|docx?|xlsx?)$/i.test(u.pathname)) continue;
+      u.hash = "";
+      out.add(u.toString());
+    } catch {}
+    if (out.size >= 200) break;
+  }
+  return [...out];
+}
+
+/** Words in a link that suggest it describes products or how the company uses technology. */
+const RELEVANT = /(product|solution|feature|platform|\bai\b|artificial|machine|technolog|how-it-works|use-case|service|about|industr|customer|pricing|app|tool|produs|solut|servicii|despre|tehnolog|platform)/i;
+
+/**
+ * The home page and up to `maxPages - 1` relevant pages of the same site,
+ * for "discover systems from a website". A sub-page that fails is skipped;
+ * the home page must work.
+ */
+export async function fetchSite(raw: string, maxPages = 6, maxTotal = 60_000): Promise<FetchedPage[]> {
+  const home = await fetchPublicPage(raw);
+  const homeUrl = new URL(home.url);
+  const candidates = (home.links ?? [])
+    .filter((l) => {
+      const u = new URL(l);
+      return u.pathname !== homeUrl.pathname && RELEVANT.test(u.pathname) && u.pathname.split("/").filter(Boolean).length <= 3;
+    })
+    .sort((a, b) => new URL(a).pathname.length - new URL(b).pathname.length)
+    .slice(0, maxPages - 1);
+  const pages: FetchedPage[] = [{ ...home, text: home.text.slice(0, 15_000) }];
+  let total = pages[0].text.length;
+  for (const link of candidates) {
+    if (total >= maxTotal) break;
+    try {
+      const p = await fetchPublicPage(link);
+      const text = p.text.slice(0, Math.min(15_000, maxTotal - total));
+      pages.push({ url: p.url, title: p.title, text });
+      total += text.length;
+    } catch {
+      // A page that cannot be read is left out.
+    }
+  }
+  return pages;
 }
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };

@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Button } from "@/components/ui/button";
 import { ROLE_LABEL } from "@/lib/labels";
 import type { Answers, SystemFactField } from "@/lib/content/types";
+import { missingFields, missingSentence } from "@/lib/inventory-completeness";
 
 const FACT_LABEL: Record<SystemFactField, string> = {
   origin: "Origin",
@@ -33,6 +34,7 @@ export default async function ClassifyPage({ params }: PageProps<"/clients/[clie
   });
   const systemHref = `/clients/${clientId}/systems/${systemId}`;
   const missing = missingFacts(content.classification, system);
+  const incomplete = missingFields(system);
   const fixed = systemAnswers(content.classification, system);
   // The role as far as origin and use settle it; for bought systems it depends on questions below.
   const roles = (evaluate(content.classification, fixed).outputs.roles as string[]) ?? [];
@@ -55,12 +57,12 @@ export default async function ClassifyPage({ params }: PageProps<"/clients/[clie
           </p>
         )}
 
-        {missing.length > 0 ? (
+        {missing.length > 0 || incomplete.length > 0 ? (
           <div className="rounded-2xl border border-hairline bg-surface p-6 shadow-sm">
             <h2 className="font-display text-[19px] font-semibold text-ink">Complete the system record first</h2>
             <p className="mt-1 max-w-[62ch] text-[13.5px] leading-relaxed text-muted">
-              The classification reads where and on whom {system.name} is used and what it does. Missing:{" "}
-              {missing.map((q) => q.text.toLowerCase()).join(", ")}.
+              The classification rests on the system record, and {system.name} was saved as incomplete. Still missing:{" "}
+              {missingSentence(incomplete.length ? incomplete : missing.map((q) => q.text.toLowerCase()))}.
             </p>
             <div className="mt-4">
               <Button variant="primary" href={`${systemHref}/edit`}>

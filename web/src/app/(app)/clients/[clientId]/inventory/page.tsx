@@ -7,6 +7,8 @@ import { aiActApplies } from "@/lib/services/inventory";
 import { readiness } from "@/lib/services/assessment";
 import { effectiveOf, nextStep } from "@/lib/views/system-status";
 import { PageHeader } from "@/components/ui/page-header";
+import { prefillConfigured } from "@/lib/prefill/claude";
+import { missingFields, missingSentence } from "@/lib/inventory-completeness";
 import { Button } from "@/components/ui/button";
 import { Tag } from "@/components/ui/tag";
 import { StatTile } from "@/components/ui/stat-tile";
@@ -71,6 +73,8 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
         actions={
           <>
             <Button href={`${base}/documents`}>Documents (PDF)</Button>
+            {prefillConfigured() && <Button href={`${base}/systems/discover`}>Find on the website</Button>}
+            <Button href={`${base}/systems/import`}>Import from a spreadsheet</Button>
             <Button variant="primary" href={`${base}/systems/new`}>+ Add AI system</Button>
           </>
         }
@@ -96,8 +100,10 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
             <p className="mx-auto mt-1 max-w-md text-[13px] text-muted">
               Add each AI system the company builds, buys or embeds, including third-party tools staff use at work.
             </p>
-            <div className="mt-4">
+            <div className="mt-4 flex justify-center gap-2">
               <Button variant="primary" href={`${base}/systems/new`}>Add the first system</Button>
+              <Button href={`${base}/systems/import`}>Import a list from a spreadsheet</Button>
+              {prefillConfigured() && <Button href={`${base}/systems/discover`}>Find them on the website</Button>}
             </div>
           </div>
         ) : (
@@ -121,7 +127,8 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
                 {systems.map((s, i) => {
                   const e = effective[i];
                   const current = s.classifications[0];
-                  const step = nextStep(s, base, reviewer);
+                  const missing = missingFields(s);
+                  const step = nextStep(s, base, reviewer, missing.length > 0);
                   const active = s.systemObligations.filter((o) => o.active);
                   const openCount = active.filter((o) => o.status !== "COMPLIANT").length;
                   return (
@@ -130,11 +137,16 @@ export default async function InventoryPage({ params }: PageProps<"/clients/[cli
                         <Link href={`${base}/systems/${s.id}`} className="font-semibold text-ink underline-offset-2 hover:text-gold-hover hover:underline">
                           {s.name}
                         </Link>
-                        <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted">{s.purpose}</p>
+                        {s.purpose && <p className="mt-0.5 line-clamp-2 text-[12px] leading-snug text-muted">{s.purpose}</p>}
+                        {missing.length > 0 && (
+                          <p className="mt-1 text-[11.5px] text-gold-deep" title={`Missing: ${missingSentence(missing)}`}>
+                            <Tag tone="prelim">Incomplete</Tag> <span className="ml-1">{missing.length} field{missing.length > 1 ? "s" : ""} missing</span>
+                          </p>
+                        )}
                       </td>
-                      <td className="px-4 py-3.5 text-[12.5px]">{s.ownerName}</td>
+                      <td className="px-4 py-3.5 text-[12.5px]">{s.ownerName || <span className="text-disabled">—</span>}</td>
                       <td className="px-4 py-3.5 text-[12.5px]">
-                        {ORIGIN_LABEL[s.origin]}
+                        {s.origin ? ORIGIN_LABEL[s.origin] : <span className="text-disabled">—</span>}
                         {s.supplier && <span className="block text-[11.5px] text-muted">{s.supplier}</span>}
                       </td>
                       <td className="px-4 py-3.5 text-[12.5px]">{e ? roleList(e.roles as string[]) : <span className="text-disabled">—</span>}</td>

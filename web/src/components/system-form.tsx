@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { SystemDraft } from "@/lib/prefill/draft";
 
 /** What the form shows: a saved system, or values proposed by the pre-fill. */
-type FormValues = { [K in keyof SystemDraft]?: SystemDraft[K] | null } & { ownerName?: string; ownerRole?: string | null };
+export type FormValues = { [K in keyof SystemDraft]?: SystemDraft[K] | null } & { ownerName?: string; ownerRole?: string | null };
 
 const input = "w-full rounded-lg border border-hairline bg-surface px-3 py-2 text-[13px] text-ink";
 
@@ -95,6 +95,8 @@ export function SystemForm({
   facts,
   suggestedAreas = [],
   prefill,
+  allowIncomplete = false,
+  copiedFrom,
 }: {
   action: (form: FormData) => void | Promise<void>;
   system?: AiSystem;
@@ -103,12 +105,17 @@ export function SystemForm({
   facts: FactQuestions;
   /** Pre-ticked areas for a new system, from the client's sector. */
   suggestedAreas?: string[];
-  /** Values proposed by the optional pre-fill, for a new system; the person checks them before saving. */
-  prefill?: SystemDraft;
+  /** Values for a new system: proposed by the optional pre-fill, or copied from another system. The person checks them before saving. */
+  prefill?: FormValues;
+  /** Offer "Save as incomplete": for a new system, or one not classified yet. */
+  allowIncomplete?: boolean;
+  /** The system this new one is copied from (recorded in the audit trail). */
+  copiedFrom?: string;
 }) {
   const v: FormValues | undefined = system ?? prefill;
   return (
     <form action={action} className="max-w-3xl space-y-6">
+      {copiedFrom && <input type="hidden" name="copiedFrom" value={copiedFrom} />}
       <details className="group rounded-xl border border-gold/30 bg-gold-tint/60 px-5 py-4 text-[13px] leading-relaxed text-body">
         <summary className="cursor-pointer list-none font-semibold text-ink">
           What counts as an AI system? <span className="font-normal text-gold-hover group-open:hidden">Read the short explanation →</span>
@@ -219,10 +226,23 @@ export function SystemForm({
         </Field>
       </section>
 
-      <div className="flex gap-2">
-        <Button variant="primary">{submitLabel}</Button>
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="primary" name="intent" value="complete">
+          {submitLabel}
+        </Button>
+        {allowIncomplete && (
+          <Button name="intent" value="incomplete" formNoValidate>
+            Save as incomplete
+          </Button>
+        )}
         <Button href={cancelHref}>Cancel</Button>
       </div>
+      {allowIncomplete && (
+        <p className="-mt-3 max-w-[62ch] text-[12px] leading-relaxed text-muted">
+          Don&rsquo;t have every answer yet? Save with just the name and finish later. An incomplete system can&rsquo;t be classified, and
+          the inventory PDF lists it as incomplete.
+        </p>
+      )}
     </form>
   );
 }

@@ -17,6 +17,7 @@ import { Tag } from "@/components/ui/tag";
 import { Citation } from "@/components/ui/citation";
 import { provisionAnchor } from "@/lib/content/links";
 import { ProgressBar } from "@/components/ui/progress-bar";
+import { missingFields, missingSentence } from "@/lib/inventory-completeness";
 import {
   AUTONOMY_LABEL,
   CLASSIFICATION_STATUS_LABEL,
@@ -52,6 +53,7 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
   const { system, current, obligations, vendorDocs, bundle, reviewer } = data;
   const base = `/clients/${clientId}/systems/${systemId}`;
   const isReviewer = canReview(ctx);
+  const incomplete = missingFields(system);
   const view = current ? viewOf(current) : null;
   const defs = new Map(bundle?.obligations.map((o) => [o.key, o]));
   const vendorLabels = new Map(bundle?.vendorDocuments.map((d) => [d.kind, d]));
@@ -70,12 +72,29 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
           <>
             <Button href={`/clients/${clientId}/inventory`}>← Back to the inventory</Button>
             <Button href={`${base}/edit`}>Edit record</Button>
-            <Button variant={current ? "ghost" : "primary"} href={`${base}/classify`}>
-              {current ? "Reclassify" : "Classify"}
-            </Button>
+            <Button href={`/clients/${clientId}/systems/new?from=${system.id}`}>Duplicate</Button>
+            {incomplete.length ? (
+              <Button variant="primary" href={`${base}/edit`}>
+                Complete the record
+              </Button>
+            ) : (
+              <Button variant={current ? "ghost" : "primary"} href={`${base}/classify`}>
+                {current ? "Reclassify" : "Classify"}
+              </Button>
+            )}
           </>
         }
       />
+
+      {incomplete.length > 0 && (
+        <div className="border-b border-hairline bg-gold-tint px-8 py-3 text-[13px] text-gold-deep">
+          <strong>Saved as incomplete.</strong> Still missing: {missingSentence(incomplete)}. The system can be classified once the record is
+          complete.{" "}
+          <Link href={`${base}/edit`} className="font-semibold underline">
+            Complete the record
+          </Link>
+        </div>
+      )}
 
       {system.classificationStale && (
         <div className="border-b border-hairline bg-gold-tint px-8 py-3 text-[13px] text-gold-deep">
@@ -94,10 +113,12 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
             <PanelHeading kicker="Step 2" title="Risk classification" />
             {!current || !view ? (
               <div className="p-5">
-                <p className="text-[13.5px] text-muted">Not classified yet. The questionnaire takes a few minutes.</p>
+                <p className="text-[13.5px] text-muted">
+                  {incomplete.length ? "Not classified yet: complete the record first." : "Not classified yet. The questionnaire takes a few minutes."}
+                </p>
                 <div className="mt-3">
-                  <Button variant="primary" href={`${base}/classify`}>
-                    Classify this system
+                  <Button variant="primary" href={incomplete.length ? `${base}/edit` : `${base}/classify`}>
+                    {incomplete.length ? "Complete the record" : "Classify this system"}
                   </Button>
                 </div>
               </div>
@@ -321,13 +342,13 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
             <PanelHeading kicker="Step 1" title="Inventory record" action={<Button size="sm" href={`${base}/edit`}>Edit</Button>} />
             <dl className="divide-y divide-hairline-light text-[13px]">
               {[
-                ["Owner", [system.ownerName, system.ownerRole].filter(Boolean).join(", ")],
-                ["Origin", `${ORIGIN_LABEL[system.origin]}${system.supplier ? ` · ${system.supplier}` : ""}`],
-                ["Deployed", system.deploymentContext],
-                ["Use", USE_TYPE_LABEL[system.useType]],
+                ["Owner", [system.ownerName, system.ownerRole].filter(Boolean).join(", ") || "—"],
+                ["Origin", system.origin ? `${ORIGIN_LABEL[system.origin]}${system.supplier ? ` · ${system.supplier}` : ""}` : "—"],
+                ["Deployed", system.deploymentContext || "—"],
+                ["Use", system.useType ? USE_TYPE_LABEL[system.useType] : "—"],
                 ["Data", system.dataCategories.join(", ") || "—"],
-                ["Autonomy", AUTONOMY_LABEL[system.autonomy]],
-                ["Stage", STAGE_LABEL[system.stage]],
+                ["Autonomy", system.autonomy ? AUTONOMY_LABEL[system.autonomy] : "—"],
+                ["Stage", system.stage ? STAGE_LABEL[system.stage] : "—"],
                 ["People affected", system.affectedPersons ?? "—"],
                 ...(
                   [
@@ -344,7 +365,7 @@ export default async function SystemPage({ params }: PageProps<"/clients/[client
             </dl>
           </Panel>
 
-          {system.origin !== "BUILT" && (
+          {system.origin && system.origin !== "BUILT" && (
             <Panel padded={false}>
               <PanelHeading kicker="Vendor register" title={`From ${system.supplier ?? "the supplier"}`} />
               {vendorDocs.length === 0 ? (
