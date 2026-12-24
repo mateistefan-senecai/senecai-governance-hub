@@ -3,16 +3,16 @@
 Things agreed to deal with later. Check this list at the start of a session and raise any
 item that has become relevant. Remove an item when it is done.
 
-## To do now (product owner, 13 Dec 2026)
+## To do now (product owner, 13 Dec 2026; updated 24 Dec)
 
-1. **Move the platform to Frankfurt: database and Vercel.** The Neon database is in AWS US East 1
-   and the app runs in Vercel's `iad1`; both move to Frankfurt (Neon aws-eu-central-1, Vercel
-   Function Region `fra1`). Steps under "Move to the EU" below. The pilot clients (ReLoop.me,
-   Classmap, the test clients) now have data in the current database: copy it over
-   (`pg_dump` / `pg_restore`, then check logins, systems and documents) instead of starting from
-   an empty database, and keep the old database a week as backup.
+1. **Move to Frankfurt: done (24 Dec 2026).** The database copy runs in the production build
+   (`scripts/move-to-eu.ts`, PR #42) and functions run in `fra1`; the deploy of 24 Dec succeeded,
+   which means the copy matched row for row. Left: check in the app that the pilot clients' data is
+   there; after a week (from 31 Dec) delete the old N. Virginia database, reconnect the Frankfurt
+   one without the `DATABASE_FOR_ACTUM_` prefix, remove the script and those variables.
 2. **List Anthropic as a subprocessor** (Security & data page in the website repo,
-   `actum-security.html`, the DPA and the GDPR documents), together with the region change.
+   `actum-security.html`, the DPA and the GDPR documents). The page also still says the move to
+   Frankfurt is to come: update the region at the same time.
 3. **Set `ANTHROPIC_API_KEY` in Vercel** and redeploy, to switch on the inventory pre-fill.
 4. **Reclassify the pilot systems** at ReLoop.me (Profile Intel, Role Intel API, Role Intel) and
    Classmap, so they pick up the Art. 6(4) rule of content draft.9.
