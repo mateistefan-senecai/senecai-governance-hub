@@ -1,7 +1,7 @@
 // Moves the data from the old database (N. Virginia, DATABASE_URL*) to the new
-// one (Frankfurt, EU_DATABASE_URL*). Runs in every build, after `next build`,
+// one (Frankfurt, DATABASE_FOR_ACTUM_DATABASE_URL*). Runs in every build, after `next build`,
 // so that little time passes between the copy and the new version going live.
-// Without EU_DATABASE_URL, and in Vercel previews, it does nothing.
+// Without DATABASE_FOR_ACTUM_DATABASE_URL, and in Vercel previews, it does nothing.
 //
 // The old database is only read. The new one is filled in one transaction,
 // which is committed only if every table matches the old one row for row; any
@@ -10,7 +10,7 @@
 // the new database has been written to since: then it is the live one, and is
 // left alone.
 //
-// Remove this script, and the EU_ prefix, once the old database is deleted.
+// Remove this script, and the DATABASE_FOR_ACTUM_ prefix, once the old database is deleted.
 
 import "dotenv/config";
 import { pipeline } from "node:stream/promises";
@@ -26,14 +26,14 @@ type Fingerprint = Record<string, string>;
 
 async function main() {
   if (!usesEuDatabase()) {
-    console.log("move-to-eu: no EU_DATABASE_URL, or a preview; nothing to move.");
+    console.log("move-to-eu: no DATABASE_FOR_ACTUM_DATABASE_URL, or a preview; nothing to move.");
     return;
   }
   const newUrl = directDatabaseUrl()!;
   const oldUrl = process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
   const newHost = new URL(newUrl).hostname;
   if (!/\.eu-central-1\./.test(newHost) && newHost !== "localhost") {
-    throw new Error("EU_DATABASE_URL is not in Frankfurt (eu-central-1).");
+    throw new Error("DATABASE_FOR_ACTUM_DATABASE_URL is not in Frankfurt (eu-central-1).");
   }
 
   const target = await connect(newUrl);
@@ -43,7 +43,7 @@ async function main() {
       console.log("move-to-eu: already moved; the old database is no longer connected.");
       return;
     }
-    if (oldUrl === newUrl) throw new Error("DATABASE_URL and EU_DATABASE_URL are the same database.");
+    if (oldUrl === newUrl) throw new Error("DATABASE_URL and DATABASE_FOR_ACTUM_DATABASE_URL are the same database.");
     const source = await connect(oldUrl);
     try {
       await move(source, target);

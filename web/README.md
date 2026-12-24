@@ -84,7 +84,7 @@ database**. Functions run in Frankfurt (`regions` in `vercel.json`). Environment
 |---|---|
 | `DATABASE_URL` | pooled connection (set by the Neon integration) |
 | `DATABASE_URL_UNPOOLED` | direct connection, used by migrations (set by the Neon integration) |
-| `EU_DATABASE_URL`, `EU_DATABASE_URL_UNPOOLED` | the Frankfurt database, production only; used instead of the two above when set |
+| `DATABASE_FOR_ACTUM_DATABASE_URL`, `DATABASE_FOR_ACTUM_DATABASE_URL_UNPOOLED` | the Frankfurt database; used in production instead of the two above when set |
 | `AUTH_SECRET` | long random string |
 | `SEED_DEMO_DATA` | set to `false` once real clients use the platform |
 | `DB_SCHEMA` | optional, defaults to `hub` |
@@ -96,7 +96,7 @@ Frankfurt one during the production build, in one transaction, and commits only 
 matches row for row; otherwise the build fails and the live version stays on the old database.
 It only reads the old database, and leaves the new one alone once the app has written to it.
 Nobody should work in the app while that build runs. Once the old database is deleted,
-reconnect the Frankfurt one without the prefix and remove the script and the `EU_` variables.
+reconnect the Frankfurt one without the prefix and remove the script and the `DATABASE_FOR_ACTUM_` variables.
 
 The app keeps its tables in their own PostgreSQL schema (`hub`), so it can share a
 database with other tables. The production database still holds the retired
