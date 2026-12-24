@@ -7,14 +7,12 @@ item that has become relevant. Remove an item when it is done.
 
 1. **Move to Frankfurt: done (24 Dec 2026).** The database copy runs in the production build
    (`scripts/move-to-eu.ts`, PR #42) and functions run in `fra1`; the deploy of 24 Dec succeeded,
-   which means the copy matched row for row. Left: check in the app that the pilot clients' data is
-   there; after a week (from 31 Dec) delete the old N. Virginia database, reconnect the Frankfurt
+   which means the copy matched row for row. The product owner checked the pilot clients' data in the app. Left: after a week (from 31 Dec) delete the old N. Virginia database, reconnect the Frankfurt
    one without the `DATABASE_FOR_ACTUM_` prefix, remove the script and those variables.
-2. **List Anthropic as a subprocessor** (Security & data page in the website repo,
-   `actum-security.html`, the DPA and the GDPR documents). The page also still says the move to
-   Frankfurt is to come: update the region at the same time.
+2. **Anthropic as a subprocessor: done on the Security & data page** (website PR #52, 24 Dec 2026,
+   with the Frankfurt region). Still to do: the DPA and the GDPR documents.
 3. **Set `ANTHROPIC_API_KEY` in Vercel** and redeploy, to switch on the inventory pre-fill.
-4. **Reclassify the pilot systems** at ReLoop.me (Profile Intel, Role Intel API, Role Intel) and
+4. **Reclassify the pilot systems** (the product owner does it) at ReLoop.me (Profile Intel, Role Intel API, Role Intel) and
    Classmap, so they pick up the Art. 6(4) rule of content draft.9.
 
 ## Parked by the product owner
