@@ -12,3 +12,23 @@ export function withSchema(url: string | undefined): string | undefined {
   u.searchParams.set("schema", DB_SCHEMA);
   return u.toString();
 }
+
+/**
+ * The database the app uses. While the move from N. Virginia to Frankfurt is
+ * under way both are connected to the Vercel project: the Frankfurt one under
+ * the prefix `EU_`, which wins as soon as it is there (see scripts/move-to-eu.ts).
+ * Vercel previews never use it: a preview must not write to the new database.
+ */
+export function usesEuDatabase(): boolean {
+  return Boolean(process.env.EU_DATABASE_URL) && process.env.VERCEL_ENV !== "preview";
+}
+
+export function databaseUrl(): string | undefined {
+  return usesEuDatabase() ? process.env.EU_DATABASE_URL : process.env.DATABASE_URL;
+}
+
+/** The same database without the pooler, for migrations and bulk copies. */
+export function directDatabaseUrl(): string | undefined {
+  if (usesEuDatabase()) return process.env.EU_DATABASE_URL_UNPOOLED || process.env.EU_DATABASE_URL;
+  return process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL;
+}
