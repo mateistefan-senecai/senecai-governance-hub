@@ -139,13 +139,13 @@ materials at intake (2.12), a quarterly reminder (3.9).
 
 ## Before real clients use the platform
 
-- **Move to the EU (found 7 Dec 2026):** the app runs in Vercel's `iad1` (Washington, D.C.) and the
-  Neon database in AWS US East 1 (N. Virginia). Before any real client data: create a Neon database
-  in Frankfurt (aws-eu-central-1) through Vercel Storage, connect it to the project, set the Function
-  Region to Frankfurt (`fra1`), redeploy (an empty database gets migrations, content and demo data),
-  then update the sub-processor table on the Security & data page (website repo,
-  `actum-security.html`), adding Anthropic (Claude, for the inventory pre-fill). Save the demo requests first; keep the old database a week as backup.
-  Until then the pilot runs with test or fictitious data, as the Security & data page says.
+- **Move to the EU: done (24 Dec 2026).** The app runs in Frankfurt (`fra1`) on a Neon database in
+  Frankfurt (`neon-cyclamen-umbrella`), with the pilot data copied by `web/scripts/move-to-eu.ts`.
+  **Still to do, from 31 Dec 2026:** delete the old database in N. Virginia (`neon-cyan-candle`) and
+  the Vercel deployments made before the move, which still point to it. Before deleting it, reconnect
+  the Frankfurt database without the `DATABASE_FOR_ACTUM` prefix (previews still use the old one),
+  then remove the script and the prefix from the code, and the backup sentence from the Security &
+  data page (website repo, `actum-security.html`).
 - The Vercel project is on the Hobby plan, which is for non-commercial use; move to Pro (also
   gives Vercel's DPA). Turn on two-factor authentication for the Neon and Vercel accounts.
 - Security & data page (actum.senecai.eu/security, published 7 Dec 2026) promises: a DPA on
