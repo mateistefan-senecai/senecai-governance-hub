@@ -42,6 +42,17 @@ Agreed and built (branch `claude/friendly-curie-wisngj`, not deployed yet):
 - Proposed but not chosen for now: a catalogue of common tools (ChatGPT, Copilot, …) as content
   data; delegating one system to a colleague.
 
+- **Roadmap as a task layer** (external review, 26 Dec 2026; product owner: add to the backlog).
+  Built today: one action per gap with an owner, a due date, a status (open, in progress, done),
+  a phase as priority, an effort and a type; urgent actions first; evidence sits on the
+  obligation, and the action closes when a reviewer marks the obligation compliant. Missing:
+  - **Several actions per obligation**: today the database allows one (`Action` is unique per
+    `systemObligationId`), so a large gap (e.g. human oversight) cannot be split into tasks for
+    different people or departments.
+  - **Dependencies** between actions (one cannot start before another is done).
+  - **Reviewer sign-off on an action**: an action marked done waits for a reviewer to confirm
+    it, separately from the obligation's status, with the evidence of implementation attached.
+
 ## Parked by the product owner
 
 - **Email notifications to clients**: done (1 Dec 2026). Resend is configured in Vercel
